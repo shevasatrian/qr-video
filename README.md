@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QR Video — Poltekkes Kemenkes Palembang
 
-## Getting Started
+Pengunjung memindai kode QR, **mengisi nama** (tanpa login), lalu menonton video. Aplikasi mencatat
+siapa yang menonton, kapan (WIB), dan bagian video mana yang diputar. Admin melihat ringkasan,
+grafik, daftar akses, dan rekap per pengunjung. Semua halaman dirancang untuk layar HP terlebih dahulu.
 
-First, run the development server:
+- Produksi: https://qr-video-dun.vercel.app (admin: `/admin`)
+- Rancangan: [`docs/superpowers/specs/2026-11-30-form-nama-dan-analitik-design.md`](docs/superpowers/specs/2026-11-30-form-nama-dan-analitik-design.md)
+- Rencana kerja: [`docs/superpowers/plans/2026-11-30-form-nama-dan-analitik.md`](docs/superpowers/plans/2026-11-30-form-nama-dan-analitik.md)
+
+## Rute
+
+| URL | Isi | Login |
+|---|---|---|
+| `/` | Form nama → video + banner privasi | – |
+| `/admin/login` | Masuk admin (kata sandi `ADMIN_PASSWORD`) | – |
+| `/admin` | Ringkasan: total akses, pengunjung unik, total waktu tonton, ditonton sampai habis; grafik akses per hari, per jam (WIB), sebaran lama tonton. Filter `?range=7d\|30d\|all` | ✓ |
+| `/admin/akses` | Daftar akses: nama, hari & tanggal, jam (WIB), lama tonton, progres, perangkat. Cari `?q=`, filter `?nama=`, 50 per halaman | ✓ |
+| `/admin/akses/[id]` | Detail satu akses + timeline bagian video yang ditonton | ✓ |
+| `/admin/pengunjung` | Akses digabung per nama (huruf besar/kecil diabaikan) | ✓ |
+| `POST /api/track/visit` | Mencatat kunjungan (wajib `viewer_name`, 2–80 karakter) | – |
+| `POST /api/track/event` | Mencatat rentang tonton, event, durasi video | – |
+| `POST /api/admin/login`, `/logout` | Sesi admin (cookie HMAC, 7 hari) | – |
+
+Perlindungan admin ada di `proxy.ts` (Next 16 menggantikan `middleware.ts`).
+
+## Teknologi
+
+Next.js 16.2 (App Router) · React 19 · Tailwind CSS 4 · PostgreSQL Supabase via `postgres` (pooler mode
+transaksi, `prepare: false`) · zod 4 · ua-parser-js · Vitest · Vercel.
+
+> Next.js 16 punya perubahan besar — baca `node_modules/next/dist/docs/` sebelum menulis kode (lihat `AGENTS.md`).
+
+## Menjalankan di lokal
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+# isi .env.local (lihat di bawah)
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**`.env.local`** (git-ignored). Isi di file **`.env.local`**, *bukan* `.env.local.example`
+(file `.example` ikut ter-commit — jangan pernah menaruh rahasia di sana).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variabel | Keterangan |
+|---|---|
+| `DATABASE_URL` | Supabase → Connect → **Transaction pooler** (port 6543) |
+| `ADMIN_PASSWORD` | Kata sandi admin |
+| `ADMIN_SESSION_SECRET` | `openssl rand -hex 32`; juga salt hash IP |
+| `SITE_URL`, `NEXT_PUBLIC_SITE_URL` | URL publik (untuk `npm run qr`) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pull` hanya menghasilkan
+`[SENSITIVE]`. Nilai asli harus diisi manual.
 
-## Learn More
+⚠️ Hanya ada **satu database (produksi)**. Data uji wajib memakai nama berawalan `ZZTEST` dan dihapus setelahnya.
 
-To learn more about Next.js, take a look at the following resources:
+## Perintah
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Perintah | Fungsi |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm test` | Unit test (Vitest) |
+| `npm run typecheck` / `lint` | TypeScript / ESLint |
+| `npm run migrate -- <file.sql>` | Jalankan file migrasi ke `DATABASE_URL` dari `.env.local` |
+| `npx tsx --env-file=.env.local scripts/backfill-watch.ts` | Hitung ulang `unique_watch_seconds` & `max_position_sec` dari `watch_intervals` (aman diulang) |
+| `SITE_URL=https://... npm run qr` | Buat `public/qr.png` & `public/qr.svg` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database
 
-## Deploy on Vercel
+- `supabase/migrations/0001_init.sql` — tabel `visitors`, `sessions`, `watch_intervals`, `events`.
+- `supabase/migrations/0002_viewer_name.sql` — kolom `viewer_name`, `viewer_name_norm` (generated,
+  lowercase), `unique_watch_seconds`, `max_position_sec`, `video_duration_sec`; **RLS aktif** di keempat
+  tabel (menutup REST API publik Supabase; aplikasi terhubung sebagai pemilik tabel sehingga tidak terpengaruh).
+  Idempoten.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Cara kerja pelacakan
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Pelacakan dimulai **setelah** nama dikirim. Di bawah form ada pemberitahuan data yang dicatat.
+- Klien merekam rentang putar (`play` → `pause`/`seeking`/`ended`), dikirim tiap 10 detik dan via
+  `sendBeacon` saat tab ditutup/disembunyikan. Batch yang gagal (5xx/jaringan) dikirim ulang; 4xx dibuang.
+- **Seek** ditutup di posisi terakhir yang benar-benar diputar (bukan posisi tujuan seek).
+- Tab disembunyikan tapi video tetap berputar → tetap dihitung.
+- Server menggabungkan rentang (tonton ulang tidak dihitung dua kali) → `unique_watch_seconds`;
+  `max_position_sec` = titik terjauh; baris sesi dikunci (`for update`) agar batch bersamaan tidak saling timpa.
+- Semua tanggal/jam di admin dihitung dan ditampilkan dalam **WIB** (`Asia/Jakarta`).
+- Kelompok sebaran lama tonton menyesuaikan durasi video otomatis; lama tonton yang melebihi durasi
+  masuk kelompok "> X".
+
+## Deploy & operasional
+
+- **Push ke `main` = deploy produksi** (Vercel terhubung ke GitHub).
+- **Mengganti video:** ganti `public/video.mp4`, commit, push. Durasi terdeteksi otomatis.
+- **Mengubah env di Vercel:** Settings → Environment Variables → simpan → **Redeploy** (wajib).
+- **Supabase gratis di-pause** setelah ±7 hari tanpa aktivitas. Gejala: admin "This page couldn't load",
+  log Vercel `tenant/user postgres.<ref> not found`. Solusi: Supabase dashboard → **Restore project**.
+- Jika password database di-reset, perbarui `DATABASE_URL` di `.env.local` **dan** di Vercel, lalu redeploy.
+- Log error produksi: `vercel logs -p qr-video --since 1h --level error`.
+
+## Catatan perubahan
+
+### 2026-11-30
+
+**Insiden: admin tidak bisa dibuka.** Login benar, tapi `/admin` menampilkan "This page couldn't load".
+Penyebab: project Supabase ter-pause (deploy terakhir 2026-05-06). Akibat sampingan: sejak itu tidak ada
+kunjungan yang tercatat. Diperbaiki dengan Restore di Supabase. Kemudian password database di-reset;
+`DATABASE_URL` di Vercel diperbarui dan di-redeploy oleh pemilik.
+
+**Fitur baru**
+- Form nama wajib sebelum video (gaya teal + logo Kemenkes Poltekkes Palembang dari situs resmi kampus),
+  pemberitahuan privasi di form, banner privasi berbahasa Indonesia, autoplay setelah submit.
+- Admin baru: Ringkasan (kartu + 3 grafik), Daftar akses + detail, Per pengunjung, login bergaya baru,
+  navigasi tab. Halaman lama `/admin/visitors/[id]` dihapus.
+- Seluruh UI berbahasa Indonesia, waktu dalam WIB, responsif (diuji 360/375/1280 px tanpa scroll horizontal).
+- Migrasi `0002` + RLS diterapkan ke produksi; 8 sesi lama di-backfill metrik tontonnya.
+- Unit test (Vitest): 95 test.
+
+**Perbaikan dari tinjauan kode akhir**
+- Seek maju tidak lagi dihitung sebagai ditonton (contoh: putar 2 dtk, lompat ke 25 → 7 dtk, bukan 30).
+- Batch tracking bersamaan tidak lagi saling menimpa (uji race: sebelum 1/15 salah, sesudah 0/30).
+- Pemberitahuan privasi tampil sebelum nama diisi.
+- Kiriman gagal dikirim ulang; fallback beacon tidak lagi membuang data.
+- Bug lama: waktu tonton hilang setelah pindah tab.
+- Nama: panjang dihitung per karakter; karakter tak terlihat/kontrol dibuang (NUL tidak lagi error 500).
+- Sebaran lama tonton punya kelompok "> X"; teks paginasi di luar halaman terakhir; daftar pengunjung
+  memberi tahu jika dibatasi 500; event `play` tidak lagi dobel; mode dev tidak lagi membuat sesi kosong ganda.
+
+**Keputusan teknis**
+- Grafik memakai batang CSS (bukan SVG) agar teks tetap terbaca di HP; grafik per hari dibuka dari tanggal terbaru.
+- `@types/node` dinaikkan ke ^22 (syarat Vitest).
+- `date-fns` dihapus (tidak terpakai).
+
+**Data produksi**
+- Semua data uji `ZZTEST` dihapus.
+- 2 sesi bot tanpa nama (Chrome Headless, Linux, San Jose, 30 Nov 20.49 WIB — saat redeploy) dihapus.
+- Kondisi akhir: 22 sesi, 13 visitor (sama dengan sebelum pekerjaan dimulai).
