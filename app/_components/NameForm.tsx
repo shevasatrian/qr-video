@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
-import { isValidName, NAME_MAX, NAME_MIN, normalizeName } from "@/lib/name";
+import { isValidName, NAME_MAX, normalizeName } from "@/lib/name";
 
 type Props = {
   onSubmit: (name: string) => void;
@@ -15,7 +15,7 @@ export default function NameForm({ onSubmit }: Props) {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!isValidName(value)) {
-      setError(`Nama minimal ${NAME_MIN} karakter`);
+      setError("Masukkan nama Anda");
       return;
     }
     onSubmit(normalizeName(value));
