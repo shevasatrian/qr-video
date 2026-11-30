@@ -9,7 +9,8 @@
     "lint": "eslint",
     "qr": "tsx scripts/generate-qr.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "migrate": "tsx --env-file=.env.local scripts/migrate.ts"
   },
   "dependencies": {
     "date-fns": "^4.1.0",
