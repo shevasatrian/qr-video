@@ -37,3 +37,25 @@ export class IntervalRecorder {
 function round(v: number) {
   return Math.round(v * 100) / 100;
 }
+
+export function mergeIntervals(list: Interval[]): Interval[] {
+  const sorted = [...list].sort((a, b) => a.start - b.start);
+  const out: Interval[] = [];
+  for (const cur of sorted) {
+    const last = out[out.length - 1];
+    if (last && cur.start <= last.end) {
+      last.end = Math.max(last.end, cur.end);
+    } else {
+      out.push({ start: cur.start, end: cur.end });
+    }
+  }
+  return out;
+}
+
+export function coveredSeconds(list: Interval[]): number {
+  return round(mergeIntervals(list).reduce((sum, i) => sum + (i.end - i.start), 0));
+}
+
+export function maxPosition(list: Interval[]): number {
+  return list.reduce((max, i) => Math.max(max, i.end), 0);
+}
