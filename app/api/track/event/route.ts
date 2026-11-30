@@ -23,8 +23,11 @@ export async function POST(req: Request) {
   const validIntervals = intervals.filter((i) => i.end >= i.start);
 
   await sql.begin(async (tx) => {
+    // Lock the session row: concurrent batches for one session (e.g. the beacons sent on
+    // tab close) must run one after another, or the later recompute can overwrite the
+    // metrics with a stale interval set.
     const sessionRows = await tx<{ id: string }[]>`
-      select id from sessions where id = ${session_id}
+      select id from sessions where id = ${session_id} for update
     `;
     if (sessionRows.length === 0) {
       return;

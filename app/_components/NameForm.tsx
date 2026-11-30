@@ -76,6 +76,10 @@ export default function NameForm({ onSubmit }: Props) {
           >
             Tonton Video
           </button>
+          <p className="text-center text-xs leading-relaxed text-white/80">
+            Nama Anda dicatat bersama waktu akses, perkiraan lokasi, jenis perangkat,
+            dan bagian video yang ditonton.
+          </p>
         </form>
       </div>
     </main>

@@ -57,8 +57,13 @@ export function initTracking(
     closeAndPush();
     eventBuffer.push({ kind: "pause", at: round(video.currentTime) });
   };
+  const onTimeUpdate = () => {
+    if (!video.seeking) recorder.note(video.currentTime);
+  };
   const onSeeking = () => {
-    closeAndPush();
+    // currentTime is already the seek target here; close where the viewer actually was.
+    const interval = recorder.closeAtLastKnown();
+    if (interval) intervalBuffer.push(interval);
   };
   const onSeeked = () => {
     eventBuffer.push({ kind: "seek", at: round(video.currentTime) });
@@ -130,6 +135,7 @@ export function initTracking(
 
   video.addEventListener("play", onPlay);
   video.addEventListener("pause", onPause);
+  video.addEventListener("timeupdate", onTimeUpdate);
   video.addEventListener("seeking", onSeeking);
   video.addEventListener("seeked", onSeeked);
   video.addEventListener("ended", onEnded);
@@ -153,6 +159,7 @@ export function initTracking(
   return () => {
     video.removeEventListener("play", onPlay);
     video.removeEventListener("pause", onPause);
+    video.removeEventListener("timeupdate", onTimeUpdate);
     video.removeEventListener("seeking", onSeeking);
     video.removeEventListener("seeked", onSeeked);
     video.removeEventListener("ended", onEnded);

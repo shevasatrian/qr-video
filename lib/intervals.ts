@@ -5,11 +5,26 @@ const MIN_INTERVAL_SEC = 0.25;
 export class IntervalRecorder {
   private active = false;
   private startSec: number | null = null;
+  private lastSec: number | null = null;
 
   open(currentSec: number) {
     if (this.active) return;
     this.active = true;
     this.startSec = currentSec;
+    this.lastSec = currentSec;
+  }
+
+  /** Record the latest position seen while playing (call from timeupdate). */
+  note(currentSec: number) {
+    if (this.active) this.lastSec = currentSec;
+  }
+
+  /**
+   * Close at the last position seen while playing. Use on 'seeking', where
+   * video.currentTime is already the seek target, not where the viewer left.
+   */
+  closeAtLastKnown(): Interval | null {
+    return this.close(this.lastSec ?? this.startSec ?? 0);
   }
 
   close(currentSec: number): Interval | null {
@@ -31,6 +46,7 @@ export class IntervalRecorder {
   private reset() {
     this.active = false;
     this.startSec = null;
+    this.lastSec = null;
   }
 }
 

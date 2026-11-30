@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { coveredSeconds, maxPosition, mergeIntervals } from "./intervals";
+import { coveredSeconds, IntervalRecorder, maxPosition, mergeIntervals } from "./intervals";
+
+describe("IntervalRecorder.closeAtLastKnown (seeking)", () => {
+  it("closes at the last observed position, not the seek target", () => {
+    const r = new IntervalRecorder();
+    r.open(0);
+    r.note(1.5);
+    r.note(2);
+    // on 'seeking' currentTime is already the target (e.g. 28), so it must not be used
+    expect(r.closeAtLastKnown()).toEqual({ start: 0, end: 2 });
+    expect(r.isActive()).toBe(false);
+  });
+  it("keeps real watching before a backward seek", () => {
+    const r = new IntervalRecorder();
+    r.open(10);
+    r.note(19.5);
+    expect(r.closeAtLastKnown()).toEqual({ start: 10, end: 19.5 });
+  });
+  it("ignores positions noted while inactive", () => {
+    const r = new IntervalRecorder();
+    r.note(25);
+    r.open(3);
+    expect(r.closeAtLastKnown()).toBeNull();
+  });
+});
 
 describe("mergeIntervals", () => {
   it("sorts and merges overlapping intervals", () => {
