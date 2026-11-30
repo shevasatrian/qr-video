@@ -1,4 +1,5 @@
 import { sql } from "./db";
+import { escapeLike } from "./like";
 import { wibDateKey } from "./time";
 
 const TZ = "Asia/Jakarta";
@@ -82,4 +83,84 @@ export async function getLatestDuration(): Promise<number | null> {
     limit 1
   `;
   return row?.d ?? null;
+}
+
+export type AccessRow = {
+  id: string;
+  viewer_name: string | null;
+  started_at: Date;
+  unique_watch_seconds: number;
+  max_position_sec: number;
+  video_duration_sec: number | null;
+  completed: boolean;
+  device_type: string | null;
+  os: string | null;
+  browser: string | null;
+};
+
+export const ACCESS_PAGE_SIZE = 50;
+
+function accessFilter({ start, q, nama }: { start: Date | null; q?: string; nama?: string }) {
+  return sql`
+    ${since(start)}
+    ${q ? sql`and s.viewer_name ilike ${"%" + escapeLike(q) + "%"}` : sql``}
+    ${nama ? sql`and s.viewer_name_norm = ${nama}` : sql``}
+  `;
+}
+
+export async function getAccessList(opts: {
+  start: Date | null;
+  q?: string;
+  nama?: string;
+  page: number;
+}): Promise<{ rows: AccessRow[]; total: number }> {
+  const where = accessFilter(opts);
+  const offset = (Math.max(1, opts.page) - 1) * ACCESS_PAGE_SIZE;
+  const [rows, [count]] = await Promise.all([
+    sql<AccessRow[]>`
+      select s.id, s.viewer_name, s.started_at,
+             s.unique_watch_seconds::float8 as unique_watch_seconds,
+             s.max_position_sec::float8     as max_position_sec,
+             s.video_duration_sec::float8   as video_duration_sec,
+             s.completed, v.device_type, v.os, v.browser
+      from sessions s join visitors v on v.id = s.visitor_id
+      where ${where}
+      order by s.started_at desc
+      limit ${ACCESS_PAGE_SIZE} offset ${offset}
+    `,
+    sql<{ total: number }[]>`
+      select count(*)::int as total from sessions s where ${where}
+    `,
+  ]);
+  return { rows, total: count.total };
+}
+
+export type AccessDetail = AccessRow & {
+  country: string | null;
+  city: string | null;
+  language: string | null;
+  timezone: string | null;
+  screen_w: number | null;
+  screen_h: number | null;
+  intervals: { start: number; end: number }[];
+};
+
+export async function getAccess(id: string): Promise<AccessDetail | null> {
+  const [row] = await sql<Omit<AccessDetail, "intervals">[]>`
+    select s.id, s.viewer_name, s.started_at,
+           s.unique_watch_seconds::float8 as unique_watch_seconds,
+           s.max_position_sec::float8     as max_position_sec,
+           s.video_duration_sec::float8   as video_duration_sec,
+           s.completed, v.device_type, v.os, v.browser,
+           v.country, v.city, v.language, v.timezone, v.screen_w, v.screen_h
+    from sessions s join visitors v on v.id = s.visitor_id
+    where s.id = ${id}
+  `;
+  if (!row) return null;
+  const intervals = await sql<{ start: number; end: number }[]>`
+    select start_sec::float8 as start, end_sec::float8 as end
+    from watch_intervals where session_id = ${id}
+    order by start_sec
+  `;
+  return { ...row, intervals };
 }
