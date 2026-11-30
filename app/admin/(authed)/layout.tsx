@@ -1,4 +1,4 @@
-import Link from "next/link";
+import AdminNav from "./_components/AdminNav";
 
 export const dynamic = "force-dynamic";
 
@@ -8,23 +8,24 @@ export default function AuthedAdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <header className="border-b border-zinc-200 bg-white px-6 py-3 dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <Link href="/admin" className="text-base font-semibold">
-            QR video admin
-          </Link>
-          <form action="/api/admin/logout" method="post">
-            <button
-              type="submit"
-              className="rounded-md border border-zinc-300 px-3 py-1 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-            >
-              Log out
-            </button>
-          </form>
+    <div className="min-h-dvh bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+      <header className="bg-brand text-white shadow-sm">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex items-center justify-between py-3">
+            <span className="text-base font-semibold">Admin Video</span>
+            <form action="/api/admin/logout" method="post">
+              <button
+                type="submit"
+                className="h-9 rounded-lg border border-white/40 px-3 text-sm font-medium hover:bg-white/10"
+              >
+                Keluar
+              </button>
+            </form>
+          </div>
+          <AdminNav />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-6 py-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">{children}</main>
     </div>
   );
 }
