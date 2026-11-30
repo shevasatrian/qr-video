@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 type SearchParams = Promise<{ error?: string }>;
 
 export default async function AdminLogin({
@@ -7,34 +9,50 @@ export default async function AdminLogin({
 }) {
   const { error } = await searchParams;
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-black">
-      <form
-        action="/api/admin/login"
-        method="post"
-        className="w-full max-w-sm rounded-lg border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <h1 className="mb-4 text-lg font-semibold">Admin sign-in</h1>
-        <label htmlFor="password" className="mb-1 block text-sm font-medium">
-          Password
-        </label>
-        <input
-          type="password"
-          id="password"
-          name="password"
-          required
-          autoFocus
-          className="mb-4 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 dark:border-zinc-700 dark:bg-zinc-800"
-        />
-        {error ? (
-          <p className="mb-3 text-sm text-red-600">Incorrect password.</p>
-        ) : null}
-        <button
-          type="submit"
-          className="w-full rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-        >
-          Sign in
-        </button>
-      </form>
-    </div>
+    <main className="flex min-h-dvh flex-col items-center bg-brand px-6 pb-10 pt-[12vh] text-white">
+      <div className="w-full max-w-sm">
+        <div className="mx-auto w-fit rounded-full bg-white/90 px-6 py-3 shadow-lg shadow-black/10">
+          <Image
+            src="/logo-poltekkes.png"
+            alt="Kemenkes Poltekkes Palembang"
+            width={640}
+            height={158}
+            priority
+            className="h-auto w-52 sm:w-60"
+          />
+        </div>
+
+        <h1 className="mt-8 text-center text-2xl font-semibold">Masuk Admin</h1>
+
+        <form action="/api/admin/login" method="post" className="mt-8 flex flex-col gap-4">
+          <label htmlFor="password" className="sr-only">
+            Kata sandi
+          </label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            autoFocus
+            autoComplete="current-password"
+            placeholder="Kata sandi"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "password-error" : undefined}
+            className="h-14 w-full rounded-xl bg-white/85 px-4 text-base text-zinc-900 shadow-[0_0_0_3px_rgba(255,255,255,0.35)] placeholder:text-zinc-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-white"
+          />
+          {error ? (
+            <p id="password-error" role="alert" className="-mt-1 text-sm font-medium text-yellow-100">
+              Kata sandi salah.
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="h-12 w-full rounded-xl bg-white text-base font-semibold text-brand-dark shadow-md transition hover:bg-white/90"
+          >
+            Masuk
+          </button>
+        </form>
+      </div>
+    </main>
   );
 }

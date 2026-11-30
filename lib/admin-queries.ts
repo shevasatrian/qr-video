@@ -164,3 +164,28 @@ export async function getAccess(id: string): Promise<AccessDetail | null> {
   `;
   return { ...row, intervals };
 }
+
+export type VisitorByName = {
+  norm: string;
+  name: string;
+  accesses: number;
+  watchSeconds: number;
+  lastAccess: Date;
+};
+
+/** Sessions grouped by normalized name (case-insensitive), newest activity first. */
+export async function getVisitorsByName(q?: string): Promise<VisitorByName[]> {
+  return sql<VisitorByName[]>`
+    select viewer_name_norm                                      as "norm",
+           (array_agg(viewer_name order by started_at desc))[1]  as "name",
+           count(*)::int                                         as "accesses",
+           coalesce(sum(unique_watch_seconds), 0)::float8        as "watchSeconds",
+           max(started_at)                                       as "lastAccess"
+    from sessions
+    where viewer_name_norm is not null
+      ${q ? sql`and viewer_name ilike ${"%" + escapeLike(q) + "%"}` : sql``}
+    group by viewer_name_norm
+    order by max(started_at) desc
+    limit 500
+  `;
+}
