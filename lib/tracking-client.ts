@@ -136,6 +136,9 @@ export function initTracking(
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("beforeunload", onBeforeUnload);
 
+  // autoPlay can start playback before these listeners were attached.
+  if (isPlaying()) onPlay();
+
   const intervalId = window.setInterval(() => {
     if (recorder.isActive()) {
       const snapshot = recorder.close(video.currentTime);

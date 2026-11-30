@@ -5,17 +5,17 @@ import { initTracking } from "@/lib/tracking-client";
 
 type Props = {
   src: string;
+  viewerName: string;
   poster?: string;
 };
 
-export default function VideoPlayer({ src, poster }: Props) {
+export default function VideoPlayer({ src, viewerName, poster }: Props) {
   const ref = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     if (!ref.current) return;
-    const cleanup = initTracking(ref.current);
-    return cleanup;
-  }, []);
+    return initTracking(ref.current, { viewerName });
+  }, [viewerName]);
 
   return (
     <video
@@ -23,9 +23,10 @@ export default function VideoPlayer({ src, poster }: Props) {
       src={src}
       poster={poster}
       controls
+      autoPlay
       playsInline
       preload="metadata"
-      className="w-full max-w-3xl rounded-lg shadow-lg bg-black"
+      className="aspect-video w-full rounded-xl bg-black shadow-xl shadow-black/20"
     />
   );
 }
