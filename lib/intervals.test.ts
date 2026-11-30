@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { coveredSeconds, IntervalRecorder, maxPosition, mergeIntervals } from "./intervals";
 
+describe("IntervalRecorder.open", () => {
+  it("reports whether it actually opened, so a repeated play is not logged twice", () => {
+    const r = new IntervalRecorder();
+    expect(r.open(0)).toBe(true);
+    expect(r.open(0.1)).toBe(false);
+  });
+});
+
 describe("IntervalRecorder.closeAtLastKnown (seeking)", () => {
   it("closes at the last observed position, not the seek target", () => {
     const r = new IntervalRecorder();

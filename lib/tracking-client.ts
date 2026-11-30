@@ -2,6 +2,7 @@
 
 import { getOrCreateAnonymousId, newSessionId } from "./ids";
 import { IntervalRecorder, type Interval } from "./intervals";
+import { postJson, sendFinal, type SendResult } from "./send";
 
 type EventKind =
   | "play"
@@ -21,6 +22,9 @@ type FlushPayload = {
 };
 
 const FLUSH_INTERVAL_MS = 10_000;
+const EVENT_URL = "/api/track/event";
+// The API accepts at most 500 of each per request; keep retried backlogs below that.
+const MAX_BUFFERED = 400;
 
 export function initTracking(
   video: HTMLVideoElement,
@@ -32,7 +36,11 @@ export function initTracking(
   const intervalBuffer: Interval[] = [];
   const eventBuffer: TrackedEvent[] = [];
 
-  void postVisit(anonymousId, sessionId, opts.viewerName);
+  // Deferred one tick and cancelled by cleanup: React StrictMode (dev) mounts,
+  // unmounts and remounts immediately, which must not create an empty session.
+  const visitTimer = window.setTimeout(() => {
+    void postVisit(anonymousId, sessionId, opts.viewerName);
+  }, 0);
 
   const isPlaying = () => !video.paused && !video.ended;
 
@@ -50,8 +58,10 @@ export function initTracking(
   }
 
   const onPlay = () => {
-    recorder.open(video.currentTime);
-    eventBuffer.push({ kind: "play", at: round(video.currentTime) });
+    // The autoplay path can call this before the queued 'play' event fires; log once.
+    if (recorder.open(video.currentTime)) {
+      eventBuffer.push({ kind: "play", at: round(video.currentTime) });
+    }
   };
   const onPause = () => {
     closeAndPush();
@@ -101,36 +111,31 @@ export function initTracking(
     if (interval) intervalBuffer.push(interval);
   }
 
+  /** Put an unsent payload back (oldest first) so the next flush retries it. */
+  function restore(payload: FlushPayload, result: SendResult) {
+    if (result !== "retry") return;
+    intervalBuffer.unshift(...payload.intervals);
+    eventBuffer.unshift(...payload.events);
+    if (intervalBuffer.length > MAX_BUFFERED) intervalBuffer.splice(0, intervalBuffer.length - MAX_BUFFERED);
+    if (eventBuffer.length > MAX_BUFFERED) eventBuffer.splice(0, eventBuffer.length - MAX_BUFFERED);
+  }
+
   async function flush(opts: { keepalive: boolean }) {
     if (intervalBuffer.length === 0 && eventBuffer.length === 0) return;
     const payload = takePayload();
-    try {
-      await fetch("/api/track/event", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        keepalive: opts.keepalive,
-      });
-    } catch {
-      // restore buffers so the next flush can retry
-      intervalBuffer.unshift(...payload.intervals);
-      eventBuffer.unshift(...payload.events);
-    }
+    restore(payload, await postJson(EVENT_URL, payload, opts));
   }
 
   function flushBeacon() {
     if (intervalBuffer.length === 0 && eventBuffer.length === 0) return;
     const payload = takePayload();
-    const blob = new Blob([JSON.stringify(payload)], {
-      type: "application/json",
-    });
-    const ok =
+    const beacon =
       typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function"
-        ? navigator.sendBeacon("/api/track/event", blob)
-        : false;
-    if (!ok) {
-      void flush({ keepalive: true });
-    }
+        ? (url: string, data: Blob) => navigator.sendBeacon(url, data)
+        : null;
+    void sendFinal(EVENT_URL, payload, beacon, (url, body, o) => postJson(url, body, o)).then((r) =>
+      restore(payload, r)
+    );
   }
 
   video.addEventListener("play", onPlay);
@@ -157,6 +162,7 @@ export function initTracking(
   }, FLUSH_INTERVAL_MS);
 
   return () => {
+    window.clearTimeout(visitTimer);
     video.removeEventListener("play", onPlay);
     video.removeEventListener("pause", onPause);
     video.removeEventListener("timeupdate", onTimeUpdate);

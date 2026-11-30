@@ -10,22 +10,41 @@ export function pickBucketSize(durationSec: number | null): number {
   return BUCKET_SIZES[BUCKET_SIZES.length - 1];
 }
 
-export function bucketLabel(start: number, size: number): string {
-  if (size < 60) return `${start}–${start + size} dtk`;
-  return `${start / 60}–${(start + size) / 60} mnt`;
+function unit(sec: number, size: number): string {
+  return size < 60 ? `${sec}` : `${sec / 60}`;
 }
 
+export function bucketLabel(start: number, size: number): string {
+  const suffix = size < 60 ? "dtk" : "mnt";
+  return `${unit(start, size)}–${unit(start + size, size)} ${suffix}`;
+}
+
+/**
+ * Regular buckets cover the video length (or, without a duration, at most
+ * MAX_BUCKETS of them); anything longer goes into one "> X" overflow bucket.
+ */
 export function histogram(
   values: number[],
   size: number,
   durationSec: number | null
 ): { label: string; count: number }[] {
   const maxValue = values.reduce((m, v) => Math.max(m, v), 0);
-  const fromDuration = durationSec && Number.isFinite(durationSec) ? Math.ceil(durationSec / size) : 0;
-  const n = Math.max(1, fromDuration, Math.ceil(maxValue / size));
-  const counts = new Array<number>(n).fill(0);
+  const hasDuration = durationSec !== null && Number.isFinite(durationSec) && durationSec > 0;
+  const regular = hasDuration
+    ? Math.max(1, Math.ceil(durationSec / size))
+    : Math.min(MAX_BUCKETS, Math.max(1, Math.ceil(maxValue / size)));
+  const edge = regular * size;
+
+  const counts = new Array<number>(regular).fill(0);
+  let overflow = 0;
   for (const v of values) {
-    counts[Math.min(Math.floor(Math.max(0, v) / size), n - 1)]++;
+    if (v > edge) overflow++;
+    else counts[Math.min(Math.floor(Math.max(0, v) / size), regular - 1)]++;
   }
-  return counts.map((count, i) => ({ label: bucketLabel(i * size, size), count }));
+
+  const out = counts.map((count, i) => ({ label: bucketLabel(i * size, size), count }));
+  if (overflow > 0) {
+    out.push({ label: `> ${unit(edge, size)} ${size < 60 ? "dtk" : "mnt"}`, count: overflow });
+  }
+  return out;
 }

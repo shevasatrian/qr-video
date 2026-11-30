@@ -10,7 +10,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 export default async function VisitorsPage({ searchParams }: { searchParams: SearchParams }) {
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 100) || undefined;
-  const visitors = await getVisitorsByName(q);
+  const { rows: visitors, truncated } = await getVisitorsByName(q);
   const hrefFor = (norm: string) => `/admin/akses?${new URLSearchParams({ nama: norm, range: "all" }).toString()}`;
 
   return (
@@ -25,7 +25,11 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Sea
       <SearchBox action="/admin/pengunjung" q={q} />
 
       <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        {visitors.length === 0 ? "Belum ada pengunjung." : `${visitors.length} pengunjung`}
+        {visitors.length === 0
+          ? "Belum ada pengunjung."
+          : truncated
+            ? `Menampilkan ${visitors.length} pengunjung dengan akses terbaru. Gunakan pencarian untuk menemukan nama lain.`
+            : `${visitors.length} pengunjung`}
       </p>
 
       {visitors.length > 0 ? (

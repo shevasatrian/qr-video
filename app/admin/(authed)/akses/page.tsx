@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ACCESS_PAGE_SIZE, getAccessList, getLatestDuration } from "@/lib/admin-queries";
+import { pageSummary } from "@/lib/paging";
 import { parseRange, rangeStart } from "@/lib/range";
 import { formatDayDateWIB, formatDuration, formatTimeWIB } from "@/lib/time";
 import { deviceText, displayName, Progress, progressOf } from "../_components/AccessBits";
@@ -28,8 +29,7 @@ export default async function AccessListPage({ searchParams }: { searchParams: S
     getLatestDuration(),
   ]);
 
-  const from = total === 0 ? 0 : (page - 1) * ACCESS_PAGE_SIZE + 1;
-  const to = Math.min(total, page * ACCESS_PAGE_SIZE);
+  const to = Math.min(total, (page - 1) * ACCESS_PAGE_SIZE + rows.length);
   const keep = { range, q, nama };
   const pageHref = (p: number) => {
     const params = new URLSearchParams();
@@ -59,7 +59,15 @@ export default async function AccessListPage({ searchParams }: { searchParams: S
       ) : null}
 
       <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        {total === 0 ? "Tidak ada akses." : `Menampilkan ${from}–${to} dari ${total} akses`}
+        {pageSummary({ page, pageSize: ACCESS_PAGE_SIZE, shown: rows.length, total })}
+        {rows.length === 0 && total > 0 ? (
+          <>
+            {" "}
+            <Link href={pageHref(1)} className="text-brand-dark underline dark:text-brand">
+              Ke halaman 1
+            </Link>
+          </>
+        ) : null}
       </p>
 
       {rows.length > 0 ? (
@@ -133,7 +141,7 @@ export default async function AccessListPage({ searchParams }: { searchParams: S
           ) : (
             <span />
           )}
-          {to < total ? (
+          {rows.length > 0 && to < total ? (
             <Link href={pageHref(page + 1)} className="rounded-lg border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700">
               Berikutnya →
             </Link>

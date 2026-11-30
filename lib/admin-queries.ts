@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { escapeLike } from "./like";
+import { capList } from "./paging";
 import { wibDateKey } from "./time";
 
 const TZ = "Asia/Jakarta";
@@ -173,9 +174,11 @@ export type VisitorByName = {
   lastAccess: Date;
 };
 
+export const VISITOR_LIST_LIMIT = 500;
+
 /** Sessions grouped by normalized name (case-insensitive), newest activity first. */
-export async function getVisitorsByName(q?: string): Promise<VisitorByName[]> {
-  return sql<VisitorByName[]>`
+export async function getVisitorsByName(q?: string): Promise<{ rows: VisitorByName[]; truncated: boolean }> {
+  const rows = await sql<VisitorByName[]>`
     select viewer_name_norm                                      as "norm",
            (array_agg(viewer_name order by started_at desc))[1]  as "name",
            count(*)::int                                         as "accesses",
@@ -186,6 +189,7 @@ export async function getVisitorsByName(q?: string): Promise<VisitorByName[]> {
       ${q ? sql`and viewer_name ilike ${"%" + escapeLike(q) + "%"}` : sql``}
     group by viewer_name_norm
     order by max(started_at) desc
-    limit 500
+    limit ${VISITOR_LIST_LIMIT + 1}
   `;
+  return capList(rows, VISITOR_LIST_LIMIT);
 }

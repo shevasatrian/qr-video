@@ -7,11 +7,13 @@ export class IntervalRecorder {
   private startSec: number | null = null;
   private lastSec: number | null = null;
 
-  open(currentSec: number) {
-    if (this.active) return;
+  /** Returns false when an interval was already open (nothing changed). */
+  open(currentSec: number): boolean {
+    if (this.active) return false;
     this.active = true;
     this.startSec = currentSec;
     this.lastSec = currentSec;
+    return true;
   }
 
   /** Record the latest position seen while playing (call from timeupdate). */
