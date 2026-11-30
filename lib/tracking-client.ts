@@ -17,18 +17,37 @@ type FlushPayload = {
   session_id: string;
   intervals: Interval[];
   events: TrackedEvent[];
+  duration?: number;
 };
 
 const FLUSH_INTERVAL_MS = 10_000;
 
-export function initTracking(video: HTMLVideoElement): () => void {
+export function initTracking(
+  video: HTMLVideoElement,
+  opts: { viewerName: string }
+): () => void {
   const anonymousId = getOrCreateAnonymousId();
   const sessionId = newSessionId();
   const recorder = new IntervalRecorder();
   const intervalBuffer: Interval[] = [];
   const eventBuffer: TrackedEvent[] = [];
 
-  void postVisit(anonymousId, sessionId);
+  void postVisit(anonymousId, sessionId, opts.viewerName);
+
+  const isPlaying = () => !video.paused && !video.ended;
+
+  function takePayload(): FlushPayload {
+    const payload: FlushPayload = {
+      session_id: sessionId,
+      intervals: intervalBuffer.splice(0, intervalBuffer.length),
+      events: eventBuffer.splice(0, eventBuffer.length),
+    };
+    // NaN/Infinity (metadata not loaded, live stream) must never be sent.
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      payload.duration = round(video.duration);
+    }
+    return payload;
+  }
 
   const onPlay = () => {
     recorder.open(video.currentTime);
@@ -60,6 +79,10 @@ export function initTracking(video: HTMLVideoElement): () => void {
         at: round(video.currentTime),
       });
       flushBeacon();
+      // Desktop browsers keep playing in background tabs: keep counting.
+      if (isPlaying()) recorder.open(video.currentTime);
+    } else if (isPlaying() && !recorder.isActive()) {
+      recorder.open(video.currentTime);
     }
   };
   const onBeforeUnload = () => {
@@ -75,11 +98,7 @@ export function initTracking(video: HTMLVideoElement): () => void {
 
   async function flush(opts: { keepalive: boolean }) {
     if (intervalBuffer.length === 0 && eventBuffer.length === 0) return;
-    const payload: FlushPayload = {
-      session_id: sessionId,
-      intervals: intervalBuffer.splice(0, intervalBuffer.length),
-      events: eventBuffer.splice(0, eventBuffer.length),
-    };
+    const payload = takePayload();
     try {
       await fetch("/api/track/event", {
         method: "POST",
@@ -96,11 +115,7 @@ export function initTracking(video: HTMLVideoElement): () => void {
 
   function flushBeacon() {
     if (intervalBuffer.length === 0 && eventBuffer.length === 0) return;
-    const payload: FlushPayload = {
-      session_id: sessionId,
-      intervals: intervalBuffer.splice(0, intervalBuffer.length),
-      events: eventBuffer.splice(0, eventBuffer.length),
-    };
+    const payload = takePayload();
     const blob = new Blob([JSON.stringify(payload)], {
       type: "application/json",
     });
@@ -126,6 +141,8 @@ export function initTracking(video: HTMLVideoElement): () => void {
       const snapshot = recorder.close(video.currentTime);
       if (snapshot) intervalBuffer.push(snapshot);
       recorder.open(video.currentTime);
+    } else if (isPlaying()) {
+      recorder.open(video.currentTime);
     }
     void flush({ keepalive: false });
   }, FLUSH_INTERVAL_MS);
@@ -144,7 +161,7 @@ export function initTracking(video: HTMLVideoElement): () => void {
   };
 }
 
-async function postVisit(anonymousId: string, sessionId: string) {
+async function postVisit(anonymousId: string, sessionId: string, viewerName: string) {
   try {
     await fetch("/api/track/visit", {
       method: "POST",
@@ -152,6 +169,7 @@ async function postVisit(anonymousId: string, sessionId: string) {
       body: JSON.stringify({
         anonymous_id: anonymousId,
         session_id: sessionId,
+        viewer_name: viewerName,
         language: navigator.language,
         screen_w: window.screen?.width ?? null,
         screen_h: window.screen?.height ?? null,

@@ -1,32 +1,10 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { sql } from "@/lib/db";
+import { coveredSeconds, maxPosition } from "@/lib/intervals";
+import { EventBody } from "@/lib/schemas";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const IntervalSchema = z.object({
-  start: z.number().min(0).max(36000),
-  end: z.number().min(0).max(36000),
-});
-
-const EventSchema = z.object({
-  kind: z.enum([
-    "play",
-    "pause",
-    "seek",
-    "ended",
-    "visibility_hidden",
-    "beforeunload",
-  ]),
-  at: z.number().min(0).max(36000),
-});
-
-const Body = z.object({
-  session_id: z.string().uuid(),
-  intervals: z.array(IntervalSchema).max(500).default([]),
-  events: z.array(EventSchema).max(500).default([]),
-});
 
 export async function POST(req: Request) {
   let raw: unknown;
@@ -36,11 +14,11 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
-  const parsed = Body.safeParse(raw);
+  const parsed = EventBody.safeParse(raw);
   if (!parsed.success) {
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
-  const { session_id, intervals, events } = parsed.data;
+  const { session_id, intervals, events, duration } = parsed.data;
 
   const validIntervals = intervals.filter((i) => i.end >= i.start);
 
@@ -68,15 +46,20 @@ export async function POST(req: Request) {
       `;
     }
 
+    const all = await tx<{ start: number; end: number }[]>`
+      select start_sec::float8 as start, end_sec::float8 as end
+      from watch_intervals
+      where session_id = ${session_id}
+    `;
+    const total = all.reduce((sum, i) => sum + (i.end - i.start), 0);
     const ended = events.some((e) => e.kind === "ended");
 
     await tx`
       update sessions set
-        total_watch_seconds = coalesce((
-          select sum(end_sec - start_sec)::numeric(10,2)
-          from watch_intervals
-          where session_id = ${session_id}
-        ), 0),
+        total_watch_seconds  = ${Math.round(total * 100) / 100},
+        unique_watch_seconds = ${coveredSeconds(all)},
+        max_position_sec     = ${maxPosition(all)},
+        video_duration_sec   = nullif(greatest(coalesce(video_duration_sec, 0), ${duration ?? 0}), 0),
         completed = ${ended} or completed,
         ended_at  = case when ${ended} then now() else ended_at end
       where id = ${session_id}

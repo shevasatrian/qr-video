@@ -1,22 +1,12 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { z } from "zod";
 import { sql } from "@/lib/db";
 import { parseUA } from "@/lib/ua";
 import { readGeo } from "@/lib/geo";
+import { VisitBody } from "@/lib/schemas";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const Body = z.object({
-  anonymous_id: z.string().uuid(),
-  session_id: z.string().uuid(),
-  language: z.string().max(32).nullable().optional(),
-  screen_w: z.number().int().min(0).max(20000).nullable().optional(),
-  screen_h: z.number().int().min(0).max(20000).nullable().optional(),
-  referrer: z.string().max(2048).nullable().optional(),
-  timezone: z.string().max(64).nullable().optional(),
-});
 
 export async function POST(req: Request) {
   let raw: unknown;
@@ -25,7 +15,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
-  const parsed = Body.safeParse(raw);
+  const parsed = VisitBody.safeParse(raw);
   if (!parsed.success) {
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
@@ -60,8 +50,8 @@ export async function POST(req: Request) {
     `;
     const visitorId = visitorRows[0].id;
     await tx`
-      insert into sessions (id, visitor_id, referrer, user_agent, ip_hash)
-      values (${body.session_id}, ${visitorId}, ${body.referrer ?? null}, ${userAgent ?? null}, ${geo.ipHash})
+      insert into sessions (id, visitor_id, viewer_name, referrer, user_agent, ip_hash)
+      values (${body.session_id}, ${visitorId}, ${body.viewer_name}, ${body.referrer ?? null}, ${userAgent ?? null}, ${geo.ipHash})
       on conflict (id) do nothing
     `;
   });
