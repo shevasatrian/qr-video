@@ -136,6 +136,30 @@ export async function getAccessList(opts: {
   return { rows, total: count.total };
 }
 
+export type ReportRow = AccessRow & { viewer_name_norm: string | null };
+
+export const REPORT_ROW_LIMIT = 10000;
+
+/** Every access matching the filters (no paging), newest first, for downloadable reports. */
+export async function getReportRows(opts: {
+  start: Date | null;
+  q?: string;
+  nama?: string;
+}): Promise<{ rows: ReportRow[]; truncated: boolean }> {
+  const rows = await sql<ReportRow[]>`
+    select s.id, s.viewer_name, s.viewer_name_norm, s.started_at,
+           s.unique_watch_seconds::float8 as unique_watch_seconds,
+           s.max_position_sec::float8     as max_position_sec,
+           s.video_duration_sec::float8   as video_duration_sec,
+           s.completed, v.device_type, v.os, v.browser
+    from sessions s join visitors v on v.id = s.visitor_id
+    where ${accessFilter(opts)}
+    order by s.started_at desc
+    limit ${REPORT_ROW_LIMIT + 1}
+  `;
+  return capList(rows, REPORT_ROW_LIMIT);
+}
+
 export type AccessDetail = AccessRow & {
   country: string | null;
   city: string | null;

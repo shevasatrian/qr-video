@@ -13,6 +13,9 @@
     "migrate": "tsx --env-file=.env.local scripts/migrate.ts"
   },
   "dependencies": {
+    "exceljs": "^4.4.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "next": "16.2.4",
     "postgres": "^3.4.9",
     "react": "19.2.4",

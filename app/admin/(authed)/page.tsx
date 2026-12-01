@@ -9,6 +9,7 @@ import {
 import { parseRange, rangeStart } from "@/lib/range";
 import { formatDuration, formatShortDateWIB } from "@/lib/time";
 import BarChart from "./_components/BarChart";
+import DownloadReport from "./_components/DownloadReport";
 import RangeTabs from "./_components/RangeTabs";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,8 @@ export default async function AdminSummary({ searchParams }: { searchParams: Sea
         <h1 className="text-lg font-semibold">Ringkasan</h1>
         <RangeTabs current={range} basePath="/admin" />
       </div>
+
+      <DownloadReport range={range} />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Total akses" value={String(summary.accesses)} />

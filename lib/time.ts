@@ -14,6 +14,12 @@ export function formatDayDateWIB(d: Date): string {
   return `${p.weekday}, ${p.day} ${p.month} ${p.year}`;
 }
 
+/** "30 Nov 2026" */
+export function formatDateWIB(d: Date): string {
+  const p = parts(d, { day: "numeric", month: "short", year: "numeric" });
+  return `${p.day} ${p.month} ${p.year}`;
+}
+
 /** "19.42 WIB" */
 export function formatTimeWIB(d: Date): string {
   const p = parts(d, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

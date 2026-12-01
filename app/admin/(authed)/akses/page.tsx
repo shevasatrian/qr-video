@@ -4,6 +4,7 @@ import { pageSummary } from "@/lib/paging";
 import { parseRange, rangeStart } from "@/lib/range";
 import { formatDayDateWIB, formatDuration, formatTimeWIB } from "@/lib/time";
 import { deviceText, displayName, Progress, progressOf } from "../_components/AccessBits";
+import DownloadReport from "../_components/DownloadReport";
 import RangeTabs from "../_components/RangeTabs";
 import SearchBox from "../_components/SearchBox";
 
@@ -46,6 +47,8 @@ export default async function AccessListPage({ searchParams }: { searchParams: S
       </div>
 
       <SearchBox action="/admin/akses" q={q} hidden={{ range, nama }} />
+
+      <DownloadReport range={range} q={q} nama={nama} />
 
       {nama ? (
         <p className="flex flex-wrap items-center gap-2 text-sm">

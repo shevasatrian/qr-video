@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTimeWIB, formatDayDateWIB, formatDuration, formatTimeWIB, wibDateKey } from "./time";
+import { formatDateTimeWIB, formatDateWIB,formatDayDateWIB, formatDuration, formatTimeWIB, wibDateKey } from "./time";
 
 describe("WIB formatting", () => {
   const d = new Date("2026-11-30T12:42:00Z");
   it("formats day and date", () => expect(formatDayDateWIB(d)).toBe("Senin, 30 Nov 2026"));
+  it("formats plain date", () => expect(formatDateWIB(d)).toBe("30 Nov 2026"));
   it("formats time", () => expect(formatTimeWIB(d)).toBe("19.42 WIB"));
   it("formats date and time", () => expect(formatDateTimeWIB(d)).toBe("Senin, 30 Nov 2026 · 19.42 WIB"));
 

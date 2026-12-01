@@ -18,6 +18,7 @@ grafik, daftar akses, dan rekap per pengunjung. Semua halaman dirancang untuk la
 | `/admin/akses` | Daftar akses: nama, hari & tanggal, jam (WIB), lama tonton, progres, perangkat. Cari `?q=`, filter `?nama=`, 50 per halaman | ✓ |
 | `/admin/akses/[id]` | Detail satu akses + timeline bagian video yang ditonton | ✓ |
 | `/admin/pengunjung` | Akses digabung per nama (huruf besar/kecil diabaikan) | ✓ |
+| `GET /admin/laporan?format=xlsx\|pdf` | Unduh laporan resmi (ringkasan, daftar akses, rekap per pengunjung) mengikuti filter `range`, `q`, `nama`. Maks. 10.000 akses terbaru. Tombolnya ada di `/admin` dan `/admin/akses` | ✓ |
 | `POST /api/track/visit` | Mencatat kunjungan (wajib `viewer_name`, 2–80 karakter) | – |
 | `POST /api/track/event` | Mencatat rentang tonton, event, durasi video | – |
 | `POST /api/admin/login`, `/logout` | Sesi admin (cookie HMAC, 7 hari) | – |
@@ -97,6 +98,12 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
 - Log error produksi: `vercel logs -p qr-video --since 1h --level error`.
 
 ## Catatan perubahan
+
+### 2026-12-01
+
+- **Unduh laporan** XLSX (3 sheet: Ringkasan, Daftar Akses, Per Pengunjung) dan PDF (A4 landscape) dari halaman admin.
+  Library: `exceljs`, `jspdf` + `jspdf-autotable`. Logika data di `lib/report.ts`; file dibuat di `lib/report-xlsx.ts` & `lib/report-pdf.ts`.
+- `public/video.mp4` diganti video baru (135 MB, melebihi batas 100 MB file GitHub — belum bisa di-push apa adanya).
 
 ### 2026-11-30
 
