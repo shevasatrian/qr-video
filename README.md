@@ -4,7 +4,7 @@ Pengunjung memindai kode QR, **mengisi nama** (tanpa login), lalu menonton video
 siapa yang menonton, kapan (WIB), dan bagian video mana yang diputar. Admin melihat ringkasan,
 grafik, daftar akses, dan rekap per pengunjung. Semua halaman dirancang untuk layar HP terlebih dahulu.
 
-- Produksi: https://qr-video-dun.vercel.app (admin: `/admin`)
+- Produksi: https://leafdashipertensi.vercel.app (admin: `/admin`)
 - Rancangan: [`docs/superpowers/specs/2026-11-30-form-nama-dan-analitik-design.md`](docs/superpowers/specs/2026-11-30-form-nama-dan-analitik-design.md)
 - Rencana kerja: [`docs/superpowers/plans/2026-11-30-form-nama-dan-analitik.md`](docs/superpowers/plans/2026-11-30-form-nama-dan-analitik.md)
 
