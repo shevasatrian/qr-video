@@ -90,7 +90,9 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
 ## Deploy & operasional
 
 - **Push ke `main` = deploy produksi** (Vercel terhubung ke GitHub).
-- **Mengganti video:** ganti `public/video.mp4`, commit, push. Durasi terdeteksi otomatis.
+- **Mengganti video:** ganti `public/video.mp4`, commit, push. Durasi terdeteksi otomatis. **Batas GitHub 100 MB per
+  file** — kompres dulu, mis. `ffmpeg -i asli.mp4 -c:v libx264 -preset slow -crf 18 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart video.mp4`.
+  Browser yang pernah membuka halaman bisa menampilkan video lama dari cache (Ctrl+F5).
 - **Mengubah env di Vercel:** Settings → Environment Variables → simpan → **Redeploy** (wajib).
 - **Supabase gratis di-pause** setelah ±7 hari tanpa aktivitas. Gejala: admin "This page couldn't load",
   log Vercel `tenant/user postgres.<ref> not found`. Solusi: Supabase dashboard → **Restore project**.
@@ -103,7 +105,11 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
 
 - **Unduh laporan** XLSX (3 sheet: Ringkasan, Daftar Akses, Per Pengunjung) dan PDF (A4 landscape) dari halaman admin.
   Library: `exceljs`, `jspdf` + `jspdf-autotable`. Logika data di `lib/report.ts`; file dibuat di `lib/report-xlsx.ts` & `lib/report-pdf.ts`.
-- `public/video.mp4` diganti video baru (135 MB, melebihi batas 100 MB file GitHub — belum bisa di-push apa adanya).
+- `public/video.mp4` diganti video baru (durasi 244 dtk, 1080p). Aslinya 135,8 MB (melebihi batas 100 MB file GitHub),
+  dikompres dengan ffmpeg menjadi **26,6 MB** (H.264 High, CRF 18, `+faststart`, AAC 128k; SSIM 0,9989 / PSNR 53 dB
+  terhadap aslinya, resolusi dan durasi tetap). Commit `f940940`. File asli disimpan pemilik di luar repo.
+- Laporan diunduh lewat `GET /admin/laporan` (commit `5327fd9`); PDF belum diperiksa secara visual di browser.
+- Catatan: `public/video-2.mp4` hanya salinan video lama (tidak dipakai, tidak di-commit).
 
 ### 2026-11-30
 

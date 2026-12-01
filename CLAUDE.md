@@ -44,7 +44,21 @@ Untuk perubahan UI, cek di lebar 375 px (Chrome headless via `puppeteer-core` di
 ekstensi Chrome tidak terhubung; Chrome ada di `C:/Program Files/Google/Chrome/Application/chrome.exe`).
 Di mode dev, React StrictMode me-remount komponen; pengiriman visit sudah ditunda/dibatalkan agar tidak dobel.
 
+## Video & laporan
+
+- `public/video.mp4` maksimal < 100 MB (batas GitHub); kompres dengan ffmpeg (perintah di README). Jangan commit
+  `public/video-2.mp4` (salinan video lama).
+- Unduh laporan: `app/admin/laporan/route.ts` → `lib/report.ts` (logika murni, ada test) → `lib/report-xlsx.ts` (exceljs)
+  / `lib/report-pdf.ts` (jspdf + jspdf-autotable). Nama pengunjung dianggap tidak tepercaya: biarkan exceljs menulisnya
+  sebagai string (jangan objek `{formula}`).
+- Pemilik mengizinkan Claude push ke `main` untuk project ini (2026-12-01), tetap commit hanya file yang relevan.
+
 ## Jebakan lingkungan (Windows)
+
+- `node_modules` dan `.env.local` tidak ada di semua mesin: `npm ci` dulu; tanpa `.env.local` (DATABASE_URL) admin tidak
+  bisa dijalankan lokal. Build tanpa DB: beri env dummy (`DATABASE_URL=postgres://u:p@localhost:6543/x ADMIN_SESSION_SECRET=x ADMIN_PASSWORD=x npm run build`).
+- ffmpeg terpasang via `winget install Gyan.FFmpeg` (belum ada di PATH sesi lama; cari di `%LOCALAPPDATA%\Microsoft\WinGet\Packages`).
+- Python dan `vercel` CLI tidak terpasang; Chrome headless tidak merender PDF (layar kosong).
 
 - `TaskStop` pada `npm run dev/start` hanya membunuh pembungkus npm; proses Next tetap mendengarkan port.
   Hentikan proses `node …\next\…` pada port tersebut (cek `Get-NetTCPConnection -LocalPort <port>`).
