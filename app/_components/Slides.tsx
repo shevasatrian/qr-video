@@ -19,16 +19,14 @@ const scrollIn = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: "smo
 
 export default function Slides() {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
   const slide = SLIDES[index];
   const go = (step: number) => setIndex((i) => (i + step + SLIDES.length) % SLIDES.length);
 
   // Depends on index, so a manual tap restarts the countdown.
   useEffect(() => {
-    if (!playing) return;
     const timer = setTimeout(() => setIndex((index + 1) % SLIDES.length), AUTO_MS);
     return () => clearTimeout(timer);
-  }, [index, playing]);
+  }, [index]);
 
   return (
     <section
@@ -55,16 +53,13 @@ export default function Slides() {
         <button type="button" className={BUTTON} onClick={() => go(-1)}>
           ← Sebelumnya
         </button>
-        <span aria-live={playing ? "off" : "polite"} className="text-sm tabular-nums">
+        <span className="text-sm tabular-nums">
           {index + 1} / {SLIDES.length}
         </span>
         <button type="button" className={BUTTON} onClick={() => go(1)}>
           Berikutnya →
         </button>
       </div>
-      <button type="button" className={`${BUTTON} self-center`} onClick={() => setPlaying(!playing)}>
-        {playing ? "❚❚ Jeda geser otomatis" : "▶ Putar geser otomatis"}
-      </button>
     </section>
   );
 }
