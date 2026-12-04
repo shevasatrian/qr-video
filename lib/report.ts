@@ -42,7 +42,7 @@ export type ReportOptions = {
   truncated: boolean;
 };
 
-const RANGE_NOTE: Record<Range, string> = { "7d": "7 hari terakhir", "30d": "30 hari terakhir", all: "" };
+const RANGE_NOTE: Record<Range, string> = { "1d": "hari ini", "7d": "7 hari terakhir", "30d": "30 hari terakhir", all: "" };
 
 export function buildReport(rows: ReportRow[], o: ReportOptions): Report {
   const start = rangeStart(o.range, o.now);

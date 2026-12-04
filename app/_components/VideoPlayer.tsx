@@ -7,9 +7,10 @@ type Props = {
   src: string;
   viewerName: string;
   poster?: string;
+  onEnded?: () => void;
 };
 
-export default function VideoPlayer({ src, viewerName, poster }: Props) {
+export default function VideoPlayer({ src, viewerName, poster, onEnded }: Props) {
   const ref = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export default function VideoPlayer({ src, viewerName, poster }: Props) {
       src={src}
       poster={poster}
       controls
+      onEnded={onEnded}
       autoPlay
       playsInline
       preload="metadata"

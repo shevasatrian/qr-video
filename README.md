@@ -12,9 +12,9 @@ grafik, daftar akses, dan rekap per pengunjung. Semua halaman dirancang untuk la
 
 | URL | Isi | Login |
 |---|---|---|
-| `/` | Form nama → video + banner privasi | – |
+| `/` | Form nama → video → slide panduan menu (setelah video selesai) + banner privasi | – |
 | `/admin/login` | Masuk admin (kata sandi `ADMIN_PASSWORD`) | – |
-| `/admin` | Ringkasan: total akses, pengunjung unik, total waktu tonton, ditonton sampai habis; grafik akses per hari, per jam (WIB), sebaran lama tonton. Filter `?range=7d\|30d\|all` | ✓ |
+| `/admin` | Ringkasan: total akses, pengunjung unik, total waktu tonton, ditonton sampai habis; grafik akses per hari, per jam (WIB), sebaran lama tonton. Filter `?range=1d\|7d\|30d\|all` | ✓ |
 | `/admin/akses` | Daftar akses: nama, hari & tanggal, jam (WIB), lama tonton, progres, perangkat. Cari `?q=`, filter `?nama=`, 50 per halaman | ✓ |
 | `/admin/akses/[id]` | Detail satu akses + timeline bagian video yang ditonton | ✓ |
 | `/admin/pengunjung` | Akses digabung per nama (huruf besar/kecil diabaikan) | ✓ |
@@ -100,6 +100,13 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
 - Log error produksi: `vercel logs -p qr-video --since 1h --level error`.
 
 ## Catatan perubahan
+
+### 2026-12-04
+
+- `public/video.mp4` diganti revisi baru (244 dtk, 1080p; 135,6 MB dikompres menjadi 27,8 MB). Video sebelumnya dikeluarkan dari repo.
+- Setelah video selesai muncul 4 slide panduan menu (`public/slide-1.jpg` … `slide-4.jpg`, `app/_components/Slides.tsx`).
+- Logo Kemenkes Poltekkes diganti `public/logo-leafdash.png`; placeholder form menjadi "Nama".
+- Admin: filter rentang "1 hari" (hari ini, WIB).
 
 ### 2026-12-01
 

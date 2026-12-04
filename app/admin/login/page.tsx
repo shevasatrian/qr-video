@@ -11,14 +11,14 @@ export default async function AdminLogin({
   return (
     <main className="flex min-h-dvh flex-col items-center bg-brand px-6 pb-10 pt-[12vh] text-white">
       <div className="w-full max-w-sm">
-        <div className="mx-auto w-fit rounded-full bg-white/90 px-6 py-3 shadow-lg shadow-black/10">
+        <div className="mx-auto w-fit rounded-2xl bg-white px-6 py-3 shadow-lg shadow-black/10">
           <Image
-            src="/logo-poltekkes.png"
-            alt="Kemenkes Poltekkes Palembang"
-            width={640}
-            height={158}
+            src="/logo-leafdash.png"
+            alt="Ayo mulai Diet DASH dengan LeafDash"
+            width={298}
+            height={106}
             priority
-            className="h-auto w-52 sm:w-60"
+            className="h-auto w-60 sm:w-72"
           />
         </div>
 

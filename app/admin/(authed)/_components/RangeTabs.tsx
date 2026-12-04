@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Range } from "@/lib/range";
 
 const OPTIONS: { value: Range; label: string }[] = [
+  { value: "1d", label: "1 hari" },
   { value: "7d", label: "7 hari" },
   { value: "30d", label: "30 hari" },
   { value: "all", label: "Semua" },

@@ -1,7 +1,7 @@
 import { wibDateKey } from "./time";
 
-export type Range = "7d" | "30d" | "all";
-const RANGES: readonly Range[] = ["7d", "30d", "all"];
+export type Range = "1d" | "7d" | "30d" | "all";
+const RANGES: readonly Range[] = ["1d", "7d", "30d", "all"];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function parseRange(v: string | string[] | undefined): Range {
@@ -12,7 +12,7 @@ export function parseRange(v: string | string[] | undefined): Range {
 /** WIB midnight of the first day in the range (today counts as day 1); null for "all". */
 export function rangeStart(range: Range, now: Date): Date | null {
   if (range === "all") return null;
-  const days = range === "7d" ? 7 : 30;
+  const days = { "1d": 1, "7d": 7, "30d": 30 }[range];
   const todayMidnight = new Date(`${wibDateKey(now)}T00:00:00+07:00`);
   return new Date(todayMidnight.getTime() - (days - 1) * DAY_MS);
 }
