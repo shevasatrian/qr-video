@@ -1,4 +1,5 @@
 import Image from "next/image";
+import PasswordInput from "./PasswordInput";
 
 type SearchParams = Promise<{ error?: string }>;
 
@@ -28,18 +29,7 @@ export default async function AdminLogin({
           <label htmlFor="password" className="sr-only">
             Kata sandi
           </label>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            required
-            autoFocus
-            autoComplete="current-password"
-            placeholder="Kata sandi"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "password-error" : undefined}
-            className="h-14 w-full rounded-xl bg-white/85 px-4 text-base text-zinc-900 shadow-[0_0_0_3px_rgba(255,255,255,0.35)] placeholder:text-zinc-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-white"
-          />
+          <PasswordInput invalid={Boolean(error)} />
           {error ? (
             <p id="password-error" role="alert" className="-mt-1 text-sm font-medium text-yellow-100">
               Kata sandi salah.
