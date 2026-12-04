@@ -47,7 +47,9 @@ Di mode dev, React StrictMode me-remount komponen; pengiriman visit sudah ditund
 ## Video & laporan
 
 - `public/video.mp4` maksimal < 100 MB (batas GitHub); kompres dengan ffmpeg (perintah di README). Jangan commit
-  `public/video-2.mp4` (salinan video lama).
+  `public/video-2.mp4` dan `public/video-3.mp4` (salinan video lama).
+- Pemilik biasa menaruh file baru di `public/` dengan nama panjang: ganti ke nama pendek (`slide-N.jpg`,
+  `logo-leafdash.png`), dan simpan salinan file asli di luar repo sebelum mengompres atau mengedit gambar.
 - Unduh laporan: `app/admin/laporan/route.ts` → `lib/report.ts` (logika murni, ada test) → `lib/report-xlsx.ts` (exceljs)
   / `lib/report-pdf.ts` (jspdf + jspdf-autotable). Nama pengunjung dianggap tidak tepercaya: biarkan exceljs menulisnya
   sebagai string (jangan objek `{formula}`).
@@ -62,6 +64,8 @@ Di mode dev, React StrictMode me-remount komponen; pengiriman visit sudah ditund
 
 - `TaskStop` pada `npm run dev/start` hanya membunuh pembungkus npm; proses Next tetap mendengarkan port.
   Hentikan proses `node …\next\…` pada port tersebut (cek `Get-NetTCPConnection -LocalPort <port>`).
+- Cek UI juga bisa lewat Playwright MCP; screenshot dan folder `.playwright-mcp` jatuh di root repo, pindahkan/hapus.
+- Jangan polling situs live dengan `curl` berulang: Vercel membalas 403 (Security Checkpoint). Cek sekali saja.
 - Heredoc lewat Bash menyusutkan `\\` menjadi `\` — tulis file berisi backslash ganda dengan tool Write.
 - File memakai CRLF di working copy; regex multi-baris dengan `\n` bisa gagal — pakai tool Edit.
 

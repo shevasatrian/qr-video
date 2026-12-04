@@ -94,6 +94,10 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
   file** — kompres dulu, mis. `ffmpeg -i asli.mp4 -c:v libx264 -preset slow -crf 18 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart video.mp4`.
   Browser yang pernah membuka halaman bisa menampilkan video lama dari cache (Ctrl+F5).
 - **Mengubah env di Vercel:** Settings → Environment Variables → simpan → **Redeploy** (wajib).
+- **Mengganti kata sandi admin:** ubah `ADMIN_PASSWORD` di Vercel lalu Redeploy. Sesi admin yang sudah login tetap
+  berlaku sampai 7 hari; untuk mengeluarkan semuanya, ganti juga `ADMIN_SESSION_SECRET` (sekaligus mengubah salt hash IP).
+- **Mengganti slide:** ganti `public/slide-1.jpg` … `slide-4.jpg`; jika ukuran piksel atau jumlah slide berubah,
+  sesuaikan daftar `SLIDES` di `app/_components/Slides.tsx`.
 - **Supabase gratis di-pause** setelah ±7 hari tanpa aktivitas. Gejala: admin "This page couldn't load",
   log Vercel `tenant/user postgres.<ref> not found`. Solusi: Supabase dashboard → **Restore project**.
 - Jika password database di-reset, perbarui `DATABASE_URL` di `.env.local` **dan** di Vercel, lalu redeploy.
@@ -103,10 +107,21 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
 
 ### 2026-12-04
 
-- `public/video.mp4` diganti revisi baru (244 dtk, 1080p; 135,6 MB dikompres menjadi 27,8 MB). Video sebelumnya dikeluarkan dari repo.
-- Setelah video selesai muncul 4 slide panduan menu (`public/slide-1.jpg` … `slide-4.jpg`, `app/_components/Slides.tsx`).
-- Logo Kemenkes Poltekkes diganti `public/logo-leafdash.png`; placeholder form menjadi "Nama".
-- Admin: filter rentang "1 hari" (hari ini, WIB).
+- `public/video.mp4` diganti revisi baru (244 dtk, 1080p; 135,6 MB dikompres menjadi 27,8 MB, SSIM 0,9989).
+  Video sebelumnya dikeluarkan dari repo (salinan lokal `public/video-3.mp4`, tidak di-commit; masih ada di riwayat git).
+  File asli revisi disimpan di folder `qr-video-asli` di luar repo.
+- Setelah video selesai muncul 4 slide panduan menu (`public/slide-1.jpg` … `slide-4.jpg`, `app/_components/Slides.tsx`);
+  ketuk gambar untuk membuka ukuran penuh.
+- Logo Kemenkes Poltekkes diganti `public/logo-leafdash.png` (form, halaman video, login admin). Tepi kosong dan bayangan
+  abu-abu dibuang; ukurannya 298×106, ekspor ulang beresolusi lebih besar jika terlihat buram.
+- Placeholder form nama menjadi "Nama".
+- Admin: filter rentang "1 hari" (hari ini, WIB) di Ringkasan, Daftar akses, dan unduhan laporan.
+- Login admin: tombol mata untuk melihat kata sandi (`app/admin/login/PasswordInput.tsx`).
+- QR dan README memakai domain `leafdashipertensi.vercel.app` (commit `b7a78b1`).
+- Unit test: 113 lulus; typecheck, lint, build bersih. Form, slide, dan login dicek di lebar 360 px (database dummy).
+- **Belum selesai / belum dicek:** penggantian `ADMIN_PASSWORD` di Vercel (oleh pemilik, lalu Redeploy); tampilan live
+  setelah deploy (pengecekan otomatis tertahan Vercel Security Checkpoint); filter "1 hari" dengan data sungguhan.
+- Belum diubah: kop laporan XLSX/PDF masih "Poltekkes Kemenkes Palembang"; `public/logo-poltekkes.png` tidak terpakai lagi.
 
 ### 2026-12-01
 
