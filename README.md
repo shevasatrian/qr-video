@@ -12,7 +12,7 @@ grafik, daftar akses, dan rekap per pengunjung. Semua halaman dirancang untuk la
 
 | URL | Isi | Login |
 |---|---|---|
-| `/` | Form nama → video → slide panduan menu (setelah video selesai) + banner privasi | – |
+| `/` | Form nama → video → slide panduan menu (langsung di bawah video) + banner privasi | – |
 | `/admin/login` | Masuk admin (kata sandi `ADMIN_PASSWORD`) | – |
 | `/admin` | Ringkasan: total akses, pengunjung unik, total waktu tonton, ditonton sampai habis; grafik akses per hari, per jam (WIB), sebaran lama tonton. Filter `?range=1d\|7d\|30d\|all` atau kalender `?dari=YYYY-MM-DD&sampai=YYYY-MM-DD` (WIB, ujung ikut; tanpa `sampai` = 1 hari; mengalahkan `range`) | ✓ |
 | `/admin/akses` | Daftar akses: nama, hari & tanggal, jam (WIB), lama tonton, progres, perangkat. Cari `?q=`, filter `?nama=`, filter `range` / `dari`+`sampai`, 50 per halaman | ✓ |
@@ -112,6 +112,13 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
   Komponen `DateFilter.tsx`; tab rentang tidak menyala saat filter tanggal aktif. Commit `23c6eac`, sudah di-push (deploy Vercel).
 - Unit test: 119 lulus; typecheck, lint, build bersih.
 - **Belum dicek:** tampilan di lebar 360 px dan filter dengan data sungguhan (tanpa `.env.local`/DB lokal); situs live setelah deploy.
+
+### 2026-12-07
+
+- Slide panduan menu kini tampil langsung di bawah video begitu nama diisi, tanpa menunggu video selesai
+  (`app/_components/WatchGate.tsx`; scroll otomatis ke slide di `Slides.tsx` dihapus; prop `onEnded` di `VideoPlayer`
+  tetap ada tapi tidak dipakai). Commit `6d97a61`, sudah di-push ke `main`.
+- Test, typecheck, lint, build bersih. Tampilan di browser (375 px) dan situs live belum dicek.
 
 ### 2026-12-04
 
