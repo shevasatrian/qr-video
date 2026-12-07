@@ -14,11 +14,11 @@ grafik, daftar akses, dan rekap per pengunjung. Semua halaman dirancang untuk la
 |---|---|---|
 | `/` | Form nama → video → slide panduan menu (setelah video selesai) + banner privasi | – |
 | `/admin/login` | Masuk admin (kata sandi `ADMIN_PASSWORD`) | – |
-| `/admin` | Ringkasan: total akses, pengunjung unik, total waktu tonton, ditonton sampai habis; grafik akses per hari, per jam (WIB), sebaran lama tonton. Filter `?range=1d\|7d\|30d\|all` | ✓ |
-| `/admin/akses` | Daftar akses: nama, hari & tanggal, jam (WIB), lama tonton, progres, perangkat. Cari `?q=`, filter `?nama=`, 50 per halaman | ✓ |
+| `/admin` | Ringkasan: total akses, pengunjung unik, total waktu tonton, ditonton sampai habis; grafik akses per hari, per jam (WIB), sebaran lama tonton. Filter `?range=1d\|7d\|30d\|all` atau kalender `?dari=YYYY-MM-DD&sampai=YYYY-MM-DD` (WIB, ujung ikut; tanpa `sampai` = 1 hari; mengalahkan `range`) | ✓ |
+| `/admin/akses` | Daftar akses: nama, hari & tanggal, jam (WIB), lama tonton, progres, perangkat. Cari `?q=`, filter `?nama=`, filter `range` / `dari`+`sampai`, 50 per halaman | ✓ |
 | `/admin/akses/[id]` | Detail satu akses + timeline bagian video yang ditonton | ✓ |
 | `/admin/pengunjung` | Akses digabung per nama (huruf besar/kecil diabaikan) | ✓ |
-| `GET /admin/laporan?format=xlsx\|pdf` | Unduh laporan resmi (ringkasan, daftar akses, rekap per pengunjung) mengikuti filter `range`, `q`, `nama`. Maks. 10.000 akses terbaru. Tombolnya ada di `/admin` dan `/admin/akses` | ✓ |
+| `GET /admin/laporan?format=xlsx\|pdf` | Unduh laporan resmi (ringkasan, daftar akses, rekap per pengunjung) mengikuti filter `range`, `dari`, `sampai`, `q`, `nama`. Maks. 10.000 akses terbaru. Tombolnya ada di `/admin` dan `/admin/akses` | ✓ |
 | `POST /api/track/visit` | Mencatat kunjungan (wajib `viewer_name`, 2–80 karakter) | – |
 | `POST /api/track/event` | Mencatat rentang tonton, event, durasi video | – |
 | `POST /api/admin/login`, `/logout` | Sesi admin (cookie HMAC, 7 hari) | – |
@@ -104,6 +104,14 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
 - Log error produksi: `vercel logs -p qr-video --since 1h --level error`.
 
 ## Catatan perubahan
+
+### 2026-12-07
+
+- Admin: filter tanggal lewat kalender (`dari`/`sampai`, input `type=date`) di Ringkasan, Daftar akses, dan unduhan laporan.
+  Logika di `lib/range.ts` (`parseCustom`, `periodWindow`; batas akhir eksklusif); query menerima `end` opsional.
+  Komponen `DateFilter.tsx`; tab rentang tidak menyala saat filter tanggal aktif. Commit `23c6eac`, sudah di-push (deploy Vercel).
+- Unit test: 119 lulus; typecheck, lint, build bersih.
+- **Belum dicek:** tampilan di lebar 360 px dan filter dengan data sungguhan (tanpa `.env.local`/DB lokal); situs live setelah deploy.
 
 ### 2026-12-04
 
