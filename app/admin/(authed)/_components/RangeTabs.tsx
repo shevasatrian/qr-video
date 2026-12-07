@@ -9,7 +9,7 @@ const OPTIONS: { value: Range; label: string }[] = [
 ];
 
 type Props = {
-  current: Range;
+  current: Range | null;
   basePath: string;
   /** Other query params to keep (e.g. q, nama). */
   extra?: Record<string, string | undefined>;

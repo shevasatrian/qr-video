@@ -1,5 +1,5 @@
 import { getLatestDuration, getReportRows } from "@/lib/admin-queries";
-import { parseRange, rangeStart } from "@/lib/range";
+import { parseCustom, parseRange, periodWindow } from "@/lib/range";
 import { buildReport, reportFilename } from "@/lib/report";
 import { buildPdf } from "@/lib/report-pdf";
 import { buildXlsx } from "@/lib/report-xlsx";
@@ -27,13 +27,15 @@ export async function GET(req: Request) {
   const range = parseRange(sp.get("range") ?? undefined);
   const q = param(sp, "q");
   const nama = param(sp, "nama");
+  const custom = parseCustom(param(sp, "dari"), param(sp, "sampai"));
   const now = new Date();
+  const { start, end } = periodWindow(range, custom, now);
 
   const [{ rows, truncated }, latestDuration] = await Promise.all([
-    getReportRows({ start: rangeStart(range, now), q, nama }),
+    getReportRows({ start, end, q, nama }),
     getLatestDuration(),
   ]);
-  const report = buildReport(rows, { range, q, nama, now, latestDuration, truncated });
+  const report = buildReport(rows, { range, custom, q, nama, now, latestDuration, truncated });
   const body = format === "pdf" ? buildPdf(report) : await buildXlsx(report);
 
   return new Response(body as BodyInit, {

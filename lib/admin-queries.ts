@@ -5,8 +5,8 @@ import { wibDateKey } from "./time";
 
 const TZ = "Asia/Jakarta";
 
-function since(start: Date | null) {
-  return start ? sql`started_at >= ${start}` : sql`true`;
+function since(start: Date | null, end: Date | null = null) {
+  return sql`${start ? sql`started_at >= ${start}` : sql`true`} ${end ? sql`and started_at < ${end}` : sql``}`;
 }
 
 export type Summary = {
@@ -16,7 +16,7 @@ export type Summary = {
   completed: number;
 };
 
-export async function getSummary(start: Date | null): Promise<Summary> {
+export async function getSummary(start: Date | null, end: Date | null = null): Promise<Summary> {
   const [row] = await sql<Summary[]>`
     select
       count(*)::int                                  as "accesses",
@@ -24,14 +24,14 @@ export async function getSummary(start: Date | null): Promise<Summary> {
       coalesce(sum(unique_watch_seconds), 0)::float8 as "watchSeconds",
       (count(*) filter (where completed))::int       as "completed"
     from sessions
-    where ${since(start)}
+    where ${since(start, end)}
   `;
   return row;
 }
 
 /** One row per WIB calendar day from the range start (or first access) to today, zeros included. */
-export async function getDaily(start: Date | null, now: Date): Promise<{ day: string; count: number }[]> {
-  const today = wibDateKey(now);
+export async function getDaily(start: Date | null, now: Date, end: Date | null = null): Promise<{ day: string; count: number }[]> {
+  const today = wibDateKey(end ? new Date(end.getTime() - 1) : now);
   let first = start ? wibDateKey(start) : null;
   if (!first) {
     const [row] = await sql<{ first: string | null }[]>`
@@ -46,7 +46,7 @@ export async function getDaily(start: Date | null, now: Date): Promise<{ day: st
     hits as (
       select (started_at at time zone ${TZ})::date as d, count(*)::int as n
       from sessions
-      where ${since(start)}
+      where ${since(start, end)}
       group by 1
     )
     select to_char(days.d, 'YYYY-MM-DD') as day, coalesce(hits.n, 0)::int as count
@@ -56,11 +56,11 @@ export async function getDaily(start: Date | null, now: Date): Promise<{ day: st
 }
 
 /** 24 buckets (00–23 WIB). */
-export async function getHourly(start: Date | null): Promise<number[]> {
+export async function getHourly(start: Date | null, end: Date | null = null): Promise<number[]> {
   const rows = await sql<{ h: number; n: number }[]>`
     select extract(hour from started_at at time zone ${TZ})::int as h, count(*)::int as n
     from sessions
-    where ${since(start)}
+    where ${since(start, end)}
     group by 1
   `;
   const out = new Array<number>(24).fill(0);
@@ -68,9 +68,9 @@ export async function getHourly(start: Date | null): Promise<number[]> {
   return out;
 }
 
-export async function getWatchValues(start: Date | null): Promise<number[]> {
+export async function getWatchValues(start: Date | null, end: Date | null = null): Promise<number[]> {
   const rows = await sql<{ v: number }[]>`
-    select unique_watch_seconds::float8 as v from sessions where ${since(start)}
+    select unique_watch_seconds::float8 as v from sessions where ${since(start, end)}
   `;
   return rows.map((r) => r.v);
 }
@@ -101,9 +101,9 @@ export type AccessRow = {
 
 export const ACCESS_PAGE_SIZE = 50;
 
-function accessFilter({ start, q, nama }: { start: Date | null; q?: string; nama?: string }) {
+function accessFilter({ start, end = null, q, nama }: { start: Date | null; end?: Date | null; q?: string; nama?: string }) {
   return sql`
-    ${since(start)}
+    ${since(start, end)}
     ${q ? sql`and s.viewer_name ilike ${"%" + escapeLike(q) + "%"}` : sql``}
     ${nama ? sql`and s.viewer_name_norm = ${nama}` : sql``}
   `;
@@ -111,6 +111,7 @@ function accessFilter({ start, q, nama }: { start: Date | null; q?: string; nama
 
 export async function getAccessList(opts: {
   start: Date | null;
+  end?: Date | null;
   q?: string;
   nama?: string;
   page: number;
@@ -143,6 +144,7 @@ export const REPORT_ROW_LIMIT = 10000;
 /** Every access matching the filters (no paging), newest first, for downloadable reports. */
 export async function getReportRows(opts: {
   start: Date | null;
+  end?: Date | null;
   q?: string;
   nama?: string;
 }): Promise<{ rows: ReportRow[]; truncated: boolean }> {

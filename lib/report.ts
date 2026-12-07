@@ -1,6 +1,6 @@
 import { deviceText, displayName, progressOf } from "@/app/admin/(authed)/_components/AccessBits";
 import type { ReportRow } from "./admin-queries";
-import { rangeStart, type Range } from "./range";
+import { rangeStart, type Custom, type Range } from "./range";
 import { formatDateWIB, formatDayDateWIB, formatDuration, formatTimeWIB, wibDateKey } from "./time";
 
 export type ReportAccess = {
@@ -35,6 +35,7 @@ export type Report = {
 
 export type ReportOptions = {
   range: Range;
+  custom?: Custom | null;
   q?: string;
   nama?: string;
   now: Date;
@@ -46,7 +47,12 @@ const RANGE_NOTE: Record<Range, string> = { "1d": "hari ini", "7d": "7 hari tera
 
 export function buildReport(rows: ReportRow[], o: ReportOptions): Report {
   const start = rangeStart(o.range, o.now);
-  const periodLabel = start
+  const day = (s: string) => formatDateWIB(new Date(`${s}T12:00:00+07:00`));
+  const periodLabel = o.custom
+    ? o.custom.from === o.custom.to
+      ? day(o.custom.from)
+      : `${day(o.custom.from)} – ${day(o.custom.to)}`
+    : start
     ? `${formatDateWIB(start)} – ${formatDateWIB(o.now)} (${RANGE_NOTE[o.range]})`
     : "Semua waktu";
   const filters = [o.q ? `Pencarian: "${o.q}"` : null, o.nama ? `Pengunjung: ${o.nama}` : null].filter(Boolean);

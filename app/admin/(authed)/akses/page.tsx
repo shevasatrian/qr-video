@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ACCESS_PAGE_SIZE, getAccessList, getLatestDuration } from "@/lib/admin-queries";
 import { pageSummary } from "@/lib/paging";
-import { parseRange, rangeStart } from "@/lib/range";
+import { parseCustom, parseRange, periodWindow } from "@/lib/range";
 import { formatDayDateWIB, formatDuration, formatTimeWIB } from "@/lib/time";
 import { deviceText, displayName, Progress, progressOf } from "../_components/AccessBits";
+import DateFilter from "../_components/DateFilter";
 import DownloadReport from "../_components/DownloadReport";
 import RangeTabs from "../_components/RangeTabs";
 import SearchBox from "../_components/SearchBox";
@@ -23,15 +24,16 @@ export default async function AccessListPage({ searchParams }: { searchParams: S
   const q = one(sp.q);
   const nama = one(sp.nama);
   const page = Math.max(1, Number.parseInt(one(sp.page) ?? "1", 10) || 1);
-  const start = rangeStart(range, new Date());
+  const custom = parseCustom(one(sp.dari), one(sp.sampai));
+  const { start, end } = periodWindow(range, custom, new Date());
 
   const [{ rows, total }, latestDuration] = await Promise.all([
-    getAccessList({ start, q, nama, page }),
+    getAccessList({ start, end, q, nama, page }),
     getLatestDuration(),
   ]);
 
   const to = Math.min(total, (page - 1) * ACCESS_PAGE_SIZE + rows.length);
-  const keep = { range, q, nama };
+  const keep = { range, q, nama, dari: custom?.from, sampai: custom?.to };
   const pageHref = (p: number) => {
     const params = new URLSearchParams();
     for (const [k, v] of Object.entries(keep)) if (v) params.set(k, v);
@@ -43,19 +45,21 @@ export default async function AccessListPage({ searchParams }: { searchParams: S
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold">Daftar akses</h1>
-        <RangeTabs current={range} basePath="/admin/akses" extra={{ q, nama }} />
+        <RangeTabs current={custom ? null : range} basePath="/admin/akses" extra={{ q, nama }} />
       </div>
 
-      <SearchBox action="/admin/akses" q={q} hidden={{ range, nama }} />
+      <DateFilter action="/admin/akses" dari={custom?.from} sampai={custom?.to} hidden={{ q, nama }} />
 
-      <DownloadReport range={range} q={q} nama={nama} />
+      <SearchBox action="/admin/akses" q={q} hidden={{ range, nama, dari: custom?.from, sampai: custom?.to }} />
+
+      <DownloadReport range={range} q={q} nama={nama} dari={custom?.from} sampai={custom?.to} />
 
       {nama ? (
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <span className="rounded-full bg-brand-light px-3 py-1 font-medium text-brand-dark">
             Pengunjung: {rows[0]?.viewer_name ?? nama}
           </span>
-          <Link href={`/admin/akses?range=${range}`} className="text-brand-dark underline dark:text-brand">
+          <Link href={`/admin/akses?${new URLSearchParams({ range, ...(custom && { dari: custom.from, sampai: custom.to }) })}`} className="text-brand-dark underline dark:text-brand">
             Tampilkan semua
           </Link>
         </p>

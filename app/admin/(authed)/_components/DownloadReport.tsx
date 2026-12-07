@@ -1,11 +1,13 @@
-type Props = { range: string; q?: string; nama?: string };
+type Props = { range: string; q?: string; nama?: string; dari?: string; sampai?: string };
 
 /** Plain links: the browser downloads the file, no client JS needed. */
-export default function DownloadReport({ range, q, nama }: Props) {
+export default function DownloadReport({ range, q, nama, dari, sampai }: Props) {
   const href = (format: "xlsx" | "pdf") => {
     const params = new URLSearchParams({ format, range });
     if (q) params.set("q", q);
     if (nama) params.set("nama", nama);
+    if (dari) params.set("dari", dari);
+    if (sampai) params.set("sampai", sampai);
     return `/admin/laporan?${params.toString()}`;
   };
   const cls =

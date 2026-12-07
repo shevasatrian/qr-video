@@ -77,6 +77,9 @@ describe("buildReport", () => {
     expect(r.periodLabel).toBe("25 Nov 2026 – 1 Des 2026 (7 hari terakhir)");
     expect(r.filterLabel).toBe('Pencarian: "bud" · Pengunjung: sari');
     expect(buildReport([], base).filterLabel).toBeNull();
+    const c = (from: string, to: string) => buildReport([], { ...base, custom: { from, to } }).periodLabel;
+    expect(c("2026-11-25", "2026-11-25")).toBe("25 Nov 2026");
+    expect(c("2026-11-25", "2026-11-27")).toBe("25 Nov 2026 – 27 Nov 2026");
   });
 
   it("empty data yields zero summary and no rows", () => {

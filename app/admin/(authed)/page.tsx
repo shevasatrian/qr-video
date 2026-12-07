@@ -6,26 +6,33 @@ import {
   getSummary,
   getWatchValues,
 } from "@/lib/admin-queries";
-import { parseRange, rangeStart } from "@/lib/range";
+import { parseCustom, parseRange, periodWindow } from "@/lib/range";
 import { formatDuration, formatShortDateWIB } from "@/lib/time";
 import BarChart from "./_components/BarChart";
+import DateFilter from "./_components/DateFilter";
 import DownloadReport from "./_components/DownloadReport";
 import RangeTabs from "./_components/RangeTabs";
 
 export const dynamic = "force-dynamic";
 
+function first(v: string | string[] | undefined) {
+  return Array.isArray(v) ? v[0] : v;
+}
+
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default async function AdminSummary({ searchParams }: { searchParams: SearchParams }) {
-  const range = parseRange((await searchParams).range);
+  const sp = await searchParams;
+  const range = parseRange(sp.range);
+  const custom = parseCustom(first(sp.dari), first(sp.sampai));
   const now = new Date();
-  const start = rangeStart(range, now);
+  const { start, end } = periodWindow(range, custom, now);
 
   const [summary, daily, hourly, watchValues, duration] = await Promise.all([
-    getSummary(start),
-    getDaily(start, now),
-    getHourly(start),
-    getWatchValues(start),
+    getSummary(start, end),
+    getDaily(start, now, end),
+    getHourly(start, end),
+    getWatchValues(start, end),
     getLatestDuration(),
   ]);
 
@@ -42,10 +49,12 @@ export default async function AdminSummary({ searchParams }: { searchParams: Sea
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold">Ringkasan</h1>
-        <RangeTabs current={range} basePath="/admin" />
+        <RangeTabs current={custom ? null : range} basePath="/admin" />
       </div>
 
-      <DownloadReport range={range} />
+      <DateFilter action="/admin" dari={custom?.from} sampai={custom?.to} />
+
+      <DownloadReport range={range} dari={custom?.from} sampai={custom?.to} />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Total akses" value={String(summary.accesses)} />
