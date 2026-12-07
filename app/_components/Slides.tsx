@@ -14,9 +14,6 @@ const BUTTON = "h-11 rounded-xl bg-white px-4 text-sm font-semibold text-brand-d
 
 const AUTO_MS = 5000;
 
-// Module-level so React calls it only on mount, not on every auto-advance.
-const scrollIn = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
 export default function Slides() {
   const [index, setIndex] = useState(0);
   const slide = SLIDES[index];
@@ -29,12 +26,7 @@ export default function Slides() {
   }, [index]);
 
   return (
-    <section
-      aria-label="Panduan menu"
-      // Mounts when the video ends: bring it into view.
-      ref={scrollIn}
-      className="flex w-full flex-col gap-3"
-    >
+    <section aria-label="Panduan menu" className="flex w-full flex-col gap-3">
       {/* Tap opens the full image so small text can be zoomed on a phone. */}
       <a href={slide.src} target="_blank" rel="noreferrer" className="block aspect-[1112/1516] overflow-hidden rounded-xl bg-white">
         <Image

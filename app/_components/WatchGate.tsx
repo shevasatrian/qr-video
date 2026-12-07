@@ -14,8 +14,6 @@ type Props = {
 export default function WatchGate({ src }: Props) {
   const [name, setName] = useState<string | null>(null);
 
-  const [ended, setEnded] = useState(false);
-
   if (name === null) {
     return <NameForm onSubmit={setName} />;
   }
@@ -35,8 +33,8 @@ export default function WatchGate({ src }: Props) {
         <p className="text-center text-base">
           Halo, <span className="font-semibold break-words">{name}</span>. Selamat menonton!
         </p>
-        <VideoPlayer src={src} viewerName={name} onEnded={() => setEnded(true)} />
-        {ended ? <Slides /> : null}
+        <VideoPlayer src={src} viewerName={name} />
+        <Slides />
       </div>
       <PrivacyBanner />
     </main>
