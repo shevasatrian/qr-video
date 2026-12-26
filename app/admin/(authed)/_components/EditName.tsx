@@ -83,9 +83,9 @@ export default function EditName({ target, name }: Props) {
         type="button"
         onClick={start}
         aria-label={name ? `Edit nama ${name}` : "Edit nama"}
-        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-amber-400 px-3 text-sm font-semibold whitespace-nowrap text-zinc-900 shadow-sm hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 md:h-9"
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-brand/30 bg-brand-light px-3 text-sm font-medium whitespace-nowrap text-brand-dark transition-colors hover:border-brand-dark hover:bg-brand-dark hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-brand/40 dark:bg-brand/15 dark:text-brand-light dark:hover:bg-brand-dark"
       >
-        <PencilIcon className="h-4 w-4" />
+        <PencilIcon className="h-3.5 w-3.5" />
         Edit nama
       </button>
 
@@ -172,8 +172,17 @@ function showModal(el: HTMLDialogElement | null) {
 
 function PencilIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25ZM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z" />
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4" />
     </svg>
   );
 }

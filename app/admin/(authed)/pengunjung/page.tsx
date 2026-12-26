@@ -39,13 +39,13 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Sea
             {visitors.map((v) => (
               <li
                 key={v.norm}
-                className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                className="relative rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
               >
                 <Link
                   href={hrefFor(v.norm)}
-                  className="block rounded-xl p-4 pb-3 active:bg-zinc-50 dark:active:bg-zinc-800/50"
+                  className="block rounded-xl p-4 active:bg-zinc-50 dark:active:bg-zinc-800/50"
                 >
-                  <div className="font-semibold break-words">{v.name}</div>
+                  <div className="pr-28 font-semibold break-words">{v.name}</div>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                     <span>
                       <strong className="tabular-nums">{v.accesses}</strong> akses
@@ -58,7 +58,7 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Sea
                     Terakhir: {formatDayDateWIB(v.lastAccess)} · {formatTimeWIB(v.lastAccess)}
                   </div>
                 </Link>
-                <div className="px-4 pb-4">
+                <div className="absolute top-3 right-3">
                   <EditName target={{ norm: v.norm }} name={v.name} />
                 </div>
               </li>

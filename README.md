@@ -113,7 +113,7 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
   Daftar akses, rekap, dan laporan XLSX/PDF ikut berubah.
 - Di Per pengunjung, nama baru yang sudah dipakai akses lain memunculkan konfirmasi "Gabungkan", karena penggabungan
   tidak bisa dipisahkan lagi.
-- Tombol kuning "Edit nama" ada di kolom **Aksi** (tabel Pengunjung), di kartu HP, dan di Detail akses; form terbuka
+- Tombol "Edit nama" (teal muda, warna brand) ada di kolom **Aksi** (tabel Pengunjung), di kartu HP, dan di Detail akses; form terbuka
   sebagai dialog.
 - Unit test: 141 lulus; typecheck, lint, build bersih. Alur diuji di Chrome (360, 768, dan 1280 px) dengan database sementara.
 - **Belum dicek:** situs live setelah deploy.
