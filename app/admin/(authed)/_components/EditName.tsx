@@ -77,72 +77,103 @@ export default function EditName({ target, name }: Props) {
     }
   }
 
-  if (!open) {
-    return (
+  return (
+    <>
       <button
         type="button"
         onClick={start}
         aria-label={name ? `Edit nama ${name}` : "Edit nama"}
-        className="-ml-2 rounded-lg px-2 py-1.5 text-xs font-medium text-zinc-600 underline hover:text-brand-dark dark:text-zinc-300 dark:hover:text-brand"
+        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-amber-400 px-3 text-sm font-semibold whitespace-nowrap text-zinc-900 shadow-sm hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 md:h-9"
       >
+        <PencilIcon className="h-4 w-4" />
         Edit nama
       </button>
-    );
-  }
 
-  return (
-    <form onSubmit={save} noValidate className="mt-2 flex w-full max-w-sm flex-col gap-2">
-      <label htmlFor={inputId} className="sr-only">
-        Nama baru
-      </label>
-      <input
-        id={inputId}
-        type="text"
-        value={value}
-        onChange={(e) => {
-          setValue(e.target.value);
-          setError(null);
-          setExisting(null);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && !busy) setOpen(false);
-        }}
-        disabled={busy}
-        autoFocus
-        autoComplete="off"
-        autoCapitalize="words"
-        maxLength={NAME_MAX}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error || existing !== null ? `${inputId}-pesan` : undefined}
-        className="h-10 w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 text-base text-zinc-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-      />
-      {error ? (
-        <p id={`${inputId}-pesan`} role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {error}
-        </p>
-      ) : existing !== null ? (
-        <p id={`${inputId}-pesan`} role="alert" className="text-sm break-words text-amber-800 dark:text-amber-300">
-          Nama ini sudah dipakai di {existing} akses lain. Jika dilanjutkan, keduanya digabung dan tidak bisa dipisahkan
-          lagi.
-        </p>
+      {open ? (
+        <dialog
+          ref={showModal}
+          aria-labelledby={`${inputId}-judul`}
+          onCancel={(e) => {
+            if (busy) e.preventDefault();
+          }}
+          onClose={() => setOpen(false)}
+          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-left text-base whitespace-normal text-zinc-900 shadow-xl backdrop:bg-black/50 dark:bg-zinc-900 dark:text-zinc-100"
+        >
+          <form onSubmit={save} noValidate className="flex flex-col gap-3">
+            <div>
+              <h2 id={`${inputId}-judul`} className="text-lg font-semibold">
+                Edit nama
+              </h2>
+              <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-300">
+                {"norm" in target ? "Berlaku untuk semua akses dengan nama ini." : "Hanya berlaku untuk akses ini."}
+              </p>
+            </div>
+            <label htmlFor={inputId} className="sr-only">
+              Nama baru
+            </label>
+            <input
+              id={inputId}
+              type="text"
+              value={value}
+              onChange={(e) => {
+                setValue(e.target.value);
+                setError(null);
+                setExisting(null);
+              }}
+              disabled={busy}
+              autoComplete="off"
+              autoCapitalize="words"
+              maxLength={NAME_MAX}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error || existing !== null ? `${inputId}-pesan` : undefined}
+              className="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 text-base text-zinc-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            />
+            {error ? (
+              <p id={`${inputId}-pesan`} role="alert" className="text-sm text-red-700 dark:text-red-400">
+                {error}
+              </p>
+            ) : existing !== null ? (
+              <p
+                id={`${inputId}-pesan`}
+                role="alert"
+                className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
+              >
+                Nama ini sudah dipakai di {existing} akses lain. Jika dilanjutkan, keduanya digabung dan tidak bisa
+                dipisahkan lagi.
+              </p>
+            ) : null}
+            <div className="mt-1 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                disabled={busy}
+                className="h-10 rounded-lg border border-zinc-300 px-4 text-sm font-medium disabled:opacity-60 dark:border-zinc-700"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="h-10 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+              >
+                {busy ? "Menyimpan…" : existing !== null ? "Gabungkan" : "Simpan"}
+              </button>
+            </div>
+          </form>
+        </dialog>
       ) : null}
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="submit"
-          disabled={busy}
-          className="h-10 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
-        >
-          {busy ? "Menyimpan…" : existing !== null ? "Gabungkan" : "Simpan"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          disabled={busy}
-          className="h-10 rounded-lg border border-zinc-300 px-4 text-sm font-medium disabled:opacity-60 dark:border-zinc-700"
-        >
-          Batal
-        </button>
-      </div>
-    </form>
+    </>
+  );
+}
+
+function showModal(el: HTMLDialogElement | null) {
+  if (el && !el.open) el.showModal();
+}
+
+function PencilIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25ZM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z" />
+    </svg>
   );
 }

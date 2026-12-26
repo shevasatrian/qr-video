@@ -9,7 +9,7 @@ describe("EditName", () => {
     const html = renderToStaticMarkup(<EditName target={{ norm: "bdui" }} name="Bdui" />);
     expect(html).toContain("Edit nama");
     expect(html).toContain('aria-label="Edit nama Bdui"');
-    expect(html).not.toContain("<form");
+    expect(html).not.toContain("<dialog");
   });
 });
 

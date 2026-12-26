@@ -31,9 +31,13 @@ export default async function AccessDetailPage({ params }: { params: Params }) {
       </Link>
 
       <section className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <h1 className="text-lg font-semibold break-words">{displayName(access.viewer_name)}</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-300">{formatDateTimeWIB(access.started_at)}</p>
-        <EditName target={{ id: access.id }} name={access.viewer_name} />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold break-words">{displayName(access.viewer_name)}</h1>
+            <p className="text-sm text-zinc-600 dark:text-zinc-300">{formatDateTimeWIB(access.started_at)}</p>
+          </div>
+          <EditName target={{ id: access.id }} name={access.viewer_name} />
+        </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
           <Field label="Lama tonton" value={formatDuration(access.unique_watch_seconds)} />
