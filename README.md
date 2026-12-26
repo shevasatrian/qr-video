@@ -16,12 +16,13 @@ grafik, daftar akses, dan rekap per pengunjung. Semua halaman dirancang untuk la
 | `/admin/login` | Masuk admin (kata sandi `ADMIN_PASSWORD`) | – |
 | `/admin` | Ringkasan: total akses, pengunjung unik, total waktu tonton, ditonton sampai habis; grafik akses per hari, per jam (WIB), sebaran lama tonton. Filter `?range=1d\|7d\|30d\|all` atau kalender `?dari=YYYY-MM-DD&sampai=YYYY-MM-DD` (WIB, ujung ikut; tanpa `sampai` = 1 hari; mengalahkan `range`) | ✓ |
 | `/admin/akses` | Daftar akses: nama, hari & tanggal, jam (WIB), lama tonton, progres, perangkat. Cari `?q=`, filter `?nama=`, filter `range` / `dari`+`sampai`, 50 per halaman | ✓ |
-| `/admin/akses/[id]` | Detail satu akses + timeline bagian video yang ditonton | ✓ |
-| `/admin/pengunjung` | Akses digabung per nama (huruf besar/kecil diabaikan) | ✓ |
+| `/admin/akses/[id]` | Detail satu akses + timeline bagian video yang ditonton; **Edit nama** untuk akses itu saja | ✓ |
+| `/admin/pengunjung` | Akses digabung per nama (huruf besar/kecil diabaikan); **Edit nama** untuk semua akses dengan nama itu | ✓ |
 | `GET /admin/laporan?format=xlsx\|pdf` | Unduh laporan resmi (ringkasan, daftar akses, rekap per pengunjung) mengikuti filter `range`, `dari`, `sampai`, `q`, `nama`. Maks. 10.000 akses terbaru. Tombolnya ada di `/admin` dan `/admin/akses` | ✓ |
 | `POST /api/track/visit` | Mencatat kunjungan (wajib `viewer_name`, 2–80 karakter) | – |
 | `POST /api/track/event` | Mencatat rentang tonton, event, durasi video | – |
 | `POST /api/admin/login`, `/logout` | Sesi admin (cookie HMAC, 7 hari) | – |
+| `POST /api/admin/nama` | Ubah nama: `{id, nama}` (satu akses) atau `{norm, nama, gabung?}` (semua akses dengan nama itu). Cookie diperiksa di rute ini, bukan di `proxy.ts` | ✓ |
 
 Perlindungan admin ada di `proxy.ts` (Next 16 menggantikan `middleware.ts`).
 
@@ -104,6 +105,16 @@ Di Vercel semua variabel disimpan sebagai **Sensitive**, sehingga `vercel env pu
 - Log error produksi: `vercel logs -p qr-video --since 1h --level error`.
 
 ## Catatan perubahan
+
+### 2026-12-26
+
+- Admin bisa **mengedit nama** pengunjung yang salah ketik, di Detail akses (satu akses) dan Per pengunjung (semua akses
+  dengan nama itu). Nama lama ditimpa dan tidak disimpan; data lain tidak berubah, tanpa migrasi database.
+  Daftar akses, rekap, dan laporan XLSX/PDF ikut berubah.
+- Di Per pengunjung, nama baru yang sudah dipakai akses lain memunculkan konfirmasi "Gabungkan", karena penggabungan
+  tidak bisa dipisahkan lagi.
+- Unit test: 141 lulus; typecheck, lint, build bersih. Alur diuji di Chrome (360 dan 1280 px) dengan database sementara.
+- **Belum dicek:** situs live setelah deploy.
 
 ### 2026-12-07
 

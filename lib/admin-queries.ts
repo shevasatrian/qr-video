@@ -192,6 +192,35 @@ export async function getAccess(id: string): Promise<AccessDetail | null> {
   return { ...row, intervals };
 }
 
+/** Overwrites the name of one access. Returns the number of rows changed (0 = no such access). */
+export async function renameAccess(id: string, nama: string): Promise<number> {
+  const res = await sql`update sessions set viewer_name = ${nama} where id = ${id}`;
+  return res.count;
+}
+
+/**
+ * Overwrites the name of every access under `norm`. If other accesses already use the new name,
+ * nothing changes unless `gabung` is set: `existing` is how many there are. Merging cannot be undone.
+ */
+export async function renameVisitor(
+  norm: string,
+  nama: string,
+  gabung: boolean
+): Promise<{ updated: number; existing: number }> {
+  return sql.begin(async (tx) => {
+    const [found] = await tx<{ own: number; existing: number }[]>`
+      select (count(*) filter (where viewer_name_norm = ${norm}))::int  as own,
+             (count(*) filter (where viewer_name_norm <> ${norm}))::int as existing
+      from sessions
+      where viewer_name_norm = ${norm} or viewer_name_norm = lower(${nama})
+    `;
+    if (found.own === 0) return { updated: 0, existing: 0 };
+    if (found.existing > 0 && !gabung) return { updated: 0, existing: found.existing };
+    const res = await tx`update sessions set viewer_name = ${nama} where viewer_name_norm = ${norm}`;
+    return { updated: res.count, existing: found.existing };
+  });
+}
+
 export type VisitorByName = {
   norm: string;
   name: string;

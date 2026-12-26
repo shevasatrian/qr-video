@@ -4,6 +4,7 @@ import { getAccess, getLatestDuration } from "@/lib/admin-queries";
 import { isUuid } from "@/lib/ids";
 import { formatDateTimeWIB, formatDuration } from "@/lib/time";
 import { displayName, Progress, progressOf } from "../../_components/AccessBits";
+import EditName from "../../_components/EditName";
 import WatchTimeline from "../../_components/WatchTimeline";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export default async function AccessDetailPage({ params }: { params: Params }) {
       <section className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
         <h1 className="text-lg font-semibold break-words">{displayName(access.viewer_name)}</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-300">{formatDateTimeWIB(access.started_at)}</p>
+        <EditName target={{ id: access.id }} name={access.viewer_name} />
 
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
           <Field label="Lama tonton" value={formatDuration(access.unique_watch_seconds)} />

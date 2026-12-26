@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getVisitorsByName } from "@/lib/admin-queries";
 import { formatDayDateWIB, formatDuration, formatTimeWIB } from "@/lib/time";
+import EditName from "../_components/EditName";
 import SearchBox from "../_components/SearchBox";
 
 export const dynamic = "force-dynamic";
@@ -36,10 +37,13 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Sea
         <>
           <ul className="flex flex-col gap-3 md:hidden">
             {visitors.map((v) => (
-              <li key={v.norm}>
+              <li
+                key={v.norm}
+                className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+              >
                 <Link
                   href={hrefFor(v.norm)}
-                  className="block rounded-xl border border-zinc-200 bg-white p-4 shadow-sm active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
+                  className="block rounded-xl p-4 pb-2 active:bg-zinc-50 dark:active:bg-zinc-800/50"
                 >
                   <div className="font-semibold break-words">{v.name}</div>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -54,6 +58,9 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Sea
                     Terakhir: {formatDayDateWIB(v.lastAccess)} · {formatTimeWIB(v.lastAccess)}
                   </div>
                 </Link>
+                <div className="px-4 pb-3">
+                  <EditName target={{ norm: v.norm }} name={v.name} />
+                </div>
               </li>
             ))}
           </ul>
@@ -72,9 +79,12 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Sea
                 {visitors.map((v) => (
                   <tr key={v.norm} className="border-t border-zinc-100 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50">
                     <td className="max-w-64 px-4 py-2.5">
-                      <Link href={hrefFor(v.norm)} className="font-medium break-words text-brand-dark hover:underline dark:text-brand">
-                        {v.name}
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-x-4">
+                        <Link href={hrefFor(v.norm)} className="min-w-0 font-medium break-words text-brand-dark hover:underline dark:text-brand">
+                          {v.name}
+                        </Link>
+                        <EditName target={{ norm: v.norm }} name={v.name} />
+                      </div>
                     </td>
                     <td className="px-4 py-2.5 tabular-nums">{v.accesses}</td>
                     <td className="px-4 py-2.5 tabular-nums">{formatDuration(v.watchSeconds)}</td>
